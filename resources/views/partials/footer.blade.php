@@ -55,7 +55,7 @@
       <div class="footer-contact">
         <h5>Contact</h5>
         <p><i class="fas fa-phone-alt"></i> <a href="tel:+255623975934">+255 623 975 934</a></p>
-        <p><i class="fas fa-envelope"></i> <a href="mailto:info.tanzaniadailytours@gmail.com">info.tanzaniadailytours@gmail.com</a></p>
+        <p><i class="fas fa-envelope"></i> <a href="mailto:info.tanzaniadailytours@gmail.com">info@tanzaniadailytoursandsafari.com</a></p>
         <p><i class="fas fa-map-marker-alt"></i> Wakala wa Vipimo • Moshi • Kilimanjaro • Tanzania</p>
         <div class="footer-news">
           <label for="footerEmail" class="sr-only">Email for newsletter</label>

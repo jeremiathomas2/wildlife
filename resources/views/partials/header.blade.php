@@ -112,6 +112,6 @@
   <button class="btn btn-accent" data-booking="true">BOOK A TRIP</button>
   <div class="mobile-contact">
     <a href="tel:+255623975934">+255 623 975 934</a><br />
-    <a href="mailto:info.tanzaniadailytours@gmail.com">info.tanzaniadailytours@gmail.com</a>
+    <a href="mailto:info@tanzaniadailytoursandsafari.com">info@tanzaniadailytoursandsafari.com</a>
   </div>
 </nav>
