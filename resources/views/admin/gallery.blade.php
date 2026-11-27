@@ -87,13 +87,15 @@ function openGalleryModal() {
 }
 
 function deleteGallery(id) {
-    if (!confirm('Delete this image?')) return;
-    const form = document.createElement('form');
-    form.method = 'POST';
-    form.action = "/live/gallery/" + id;
-    form.innerHTML = '@csrf @method("DELETE")';
-    document.body.appendChild(form);
-    form.submit();
+    confirmAction('Delete this image?', { title: 'Delete gallery image' }).then(function (ok) {
+        if (!ok) return;
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = "/live/gallery/" + id;
+        form.innerHTML = '@csrf @method("DELETE")';
+        document.body.appendChild(form);
+        form.submit();
+    });
 }
 </script>
 

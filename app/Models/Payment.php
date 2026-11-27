@@ -85,6 +85,17 @@ class Payment extends Model
         return in_array($this->status, [self::STATUS_PENDING, self::STATUS_PROCESSING]);
     }
 
+    /** Completed, failed and refunded payments are kept for audit history. */
+    public function getIsDeletableAttribute(): bool
+    {
+        return in_array($this->status, [
+            self::STATUS_PENDING,
+            self::STATUS_PROCESSING,
+            self::STATUS_CANCELLED,
+            self::STATUS_EXPIRED,
+        ], true);
+    }
+
     public function getHumanReferenceAttribute(): string
     {
         return str_replace('TDTS-', 'REF-', strtoupper($this->merchant_reference));

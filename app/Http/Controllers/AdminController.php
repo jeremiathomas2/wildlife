@@ -23,6 +23,33 @@ use Illuminate\Support\Facades\Validator;
 
 class AdminController extends Controller
 {
+    private const REVIEW_STATUSES = ['Pending', 'Published', 'Rejected'];
+
+    private const CATEGORY_COLORS = [
+        'day-trip' => '#C2592B',
+        'safari' => '#D4A24C',
+        'kilimanjaro' => '#3F6B3F',
+        'cultural' => '#6E4F9E',
+        'beach' => '#2E7D8F',
+        'custom' => '#B5521A',
+        'other' => '#9A8A77',
+    ];
+
+    private function normalizeBookingCategory($category): string
+    {
+        $key = is_string($category) ? mb_strtolower(trim($category)) : '';
+
+        return match ($key) {
+            'day-trip', 'day trip', 'day trips' => 'day-trip',
+            'safari', 'safaris', 'multi-day safari', 'multi-day', 'multi day' => 'safari',
+            'kilimanjaro', 'kilimanjaro trip', 'kilimanjaro trips' => 'kilimanjaro',
+            'cultural', 'cultural tour', 'cultural tours' => 'cultural',
+            'beach', 'beach experience', 'beach experiences', 'zanzibar' => 'beach',
+            'custom', 'custom safari', 'custom safaris' => 'custom',
+            default => 'other',
+        };
+    }
+
     public function login()
     {
         if (session()->has('admin_logged_in') && session()->has('admin_user_id')) {
@@ -106,7 +133,47 @@ class AdminController extends Controller
     public function dashboard()
     {
         $totalBookings = Booking::count();
-        $thisMonthBookings = Booking::whereYear('created_at', '>=', now()->startOfMonth())->count();
+
+        // Bookings trend: current 7 months vs the previous 7 months.
+        $currentMonth = now()->startOfMonth();
+        $currentStart = $currentMonth->copy()->subMonths(6);
+        $currentEnd = $currentMonth->copy()->endOfMonth();
+        $previousStart = $currentStart->copy()->subMonths(7);
+        $previousEnd = $currentStart->copy()->subMonth()->endOfMonth();
+
+        $countsByMonth = [];
+        foreach (Booking::whereBetween('created_at', [$currentStart, $currentEnd])->get(['created_at']) as $booking) {
+            $key = $booking->created_at->format('Y-m');
+            $countsByMonth[$key] = ($countsByMonth[$key] ?? 0) + 1;
+        }
+
+        $bookingsSeries = collect(range(0, 6))->map(function ($offset) use ($currentMonth, $countsByMonth) {
+            $month = $currentMonth->copy()->subMonths(6 - $offset);
+            $key = $month->format('Y-m');
+
+            return [
+                'key' => $key,
+                'label' => $month->format('M'),
+                'full_label' => $month->format('F Y'),
+                'count' => $countsByMonth[$key] ?? 0,
+            ];
+        })->all();
+
+        $currentPeriodBookings = array_sum(array_column($bookingsSeries, 'count'));
+        $previousPeriodBookings = Booking::whereBetween('created_at', [$previousStart, $previousEnd])->count();
+        $bookingsMax = max(1, max(array_column($bookingsSeries, 'count')));
+
+        if ($previousPeriodBookings > 0) {
+            $bookingsTrend = round((($currentPeriodBookings - $previousPeriodBookings) / $previousPeriodBookings) * 100, 1);
+        } else {
+            $bookingsTrend = $currentPeriodBookings > 0 ? 100.0 : 0.0;
+        }
+
+        $bookingsTrendDirection = $bookingsTrend > 0 ? 'up' : ($bookingsTrend < 0 ? 'down' : 'flat');
+        $trendNumber = rtrim(rtrim(number_format($bookingsTrend, 1, '.', ''), '0'), '.');
+        $bookingsTrendLabel = ($bookingsTrend > 0 ? '+' : '') . $trendNumber . '%';
+        $bookingsRangeLabel = $currentStart->format('M Y') . ' – ' . $currentEnd->format('M Y');
+        $thisMonthBookings = Booking::whereBetween('created_at', [$currentMonth, $currentEnd])->count();
 
         // Calculate total revenue in USD by converting each booking's amount to USD
         $totalRevenue = 0;
@@ -126,23 +193,67 @@ class AdminController extends Controller
         $pendingPaymentCount = Payment::whereIn('status', [Payment::STATUS_PENDING, Payment::STATUS_PROCESSING])->count();
         $recentPayments = Payment::with('booking')->latest()->take(5)->get();
 
-        $dayTripCount = Booking::whereHas('destination', function ($q) {
-            $q->where('category', 'Day Trip');
-        })->count();
-        $multiDayCount = Booking::whereHas('destination', function ($q) {
-            $q->where('category', 'Multi-Day Safari');
-        })->count();
+        // Category analytics: normalize legacy category values and include every booking.
+        $categoryLabels = SafariContent::categories();
+        $categoryLabels['other'] = 'Uncategorized';
+        $categoryCounts = array_fill_keys(array_keys($categoryLabels), 0);
+
+        foreach (Booking::with('destination:id,category')->get(['id', 'destination_id']) as $booking) {
+            $rawCategory = $booking->destination?->category ?? '';
+            $categoryCounts[$this->normalizeBookingCategory($rawCategory)]++;
+        }
+
+        $categoryTotal = array_sum($categoryCounts);
+        $bookingsByCategory = [];
+        foreach ($categoryLabels as $key => $label) {
+            $bookingsByCategory[] = [
+                'key' => $key,
+                'label' => $label,
+                'count' => $categoryCounts[$key],
+                'percent' => round(($categoryCounts[$key] / max(1, $categoryTotal)) * 100, 1),
+                'color' => self::CATEGORY_COLORS[$key] ?? '#9A8A77',
+            ];
+        }
+
+        $circumference = 2 * pi() * 50;
+        $donutOffset = 0.0;
+        $categorySegments = [];
+        foreach ($bookingsByCategory as $row) {
+            if ($row['count'] === 0) {
+                continue;
+            }
+
+            $length = ($row['count'] / max(1, $categoryTotal)) * $circumference;
+            $categorySegments[] = [
+                'label' => $row['label'],
+                'count' => $row['count'],
+                'percent' => $row['percent'],
+                'color' => $row['color'],
+                'dash' => round($length, 2) . ' ' . round($circumference, 2),
+                'offset' => round(-$donutOffset, 2),
+            ];
+            $donutOffset += $length;
+        }
 
         return view('admin.dashboard', [
             'totalBookings' => $totalBookings,
             'thisMonthBookings' => $thisMonthBookings,
+            'bookingsSeries' => $bookingsSeries,
+            'bookingsTrend' => $bookingsTrend,
+            'bookingsTrendDirection' => $bookingsTrendDirection,
+            'bookingsTrendLabel' => $bookingsTrendLabel,
+            'bookingsCurrentTotal' => $currentPeriodBookings,
+            'bookingsPreviousTotal' => $previousPeriodBookings,
+            'bookingsMax' => $bookingsMax,
+            'bookingsRangeLabel' => $bookingsRangeLabel,
             'totalRevenue' => $totalRevenue,
             'recentBookings' => $recentBookings,
             'activeDestinations' => $activeDestinations,
             'unreadMessages' => $unreadMessages,
             'pendingReviews' => $pendingReviews,
-            'dayTripCount' => $dayTripCount,
-            'multiDayCount' => $multiDayCount,
+            'bookingsByCategory' => $bookingsByCategory,
+            'categorySegments' => $categorySegments,
+            'categoryTotal' => $categoryTotal,
             'collectedPayments' => $collectedPayments,
             'pendingPayments' => $pendingPayments,
             'pendingPaymentCount' => $pendingPaymentCount,
@@ -650,33 +761,139 @@ class AdminController extends Controller
         return back()->with('success', 'Gallery item deleted!');
     }
 
-    public function reviews()
+    public function reviews(Request $request)
     {
-        $reviews = Review::all();
+        $query = Review::query();
+
+        $status = $request->get('status', '');
+        if (in_array($status, self::REVIEW_STATUSES, true)) {
+            $query->where('status', $status);
+        }
+
+        $rating = $request->get('rating', '');
+        if (in_array($rating, ['1', '2', '3', '4', '5'], true)) {
+            $query->where('rating', (int) $rating);
+        }
+
+        if ($request->filled('q')) {
+            $q = $request->string('q')->trim()->toString();
+            $query->where(function ($sub) use ($q) {
+                $sub->where('name', 'like', "%{$q}%")
+                    ->orWhere('tour', 'like', "%{$q}%")
+                    ->orWhere('text', 'like', "%{$q}%");
+            });
+        }
+
+        switch ($request->get('sort', 'latest')) {
+            case 'highest':
+                $query->orderByDesc('rating')->latest();
+                break;
+            case 'lowest':
+                $query->orderBy('rating')->latest();
+                break;
+            case 'name':
+                $query->orderBy('name');
+                break;
+            default:
+                $query->latest();
+        }
+
+        $reviews = $query->paginate(10)->withQueryString();
+
+        $statusCounts = [
+            'all' => Review::count(),
+            'Pending' => Review::where('status', 'Pending')->count(),
+            'Published' => Review::where('status', 'Published')->count(),
+            'Rejected' => Review::where('status', 'Rejected')->count(),
+        ];
 
         return view('admin.reviews', [
             'reviews' => $reviews,
+            'statuses' => self::REVIEW_STATUSES,
+            'statusCounts' => $statusCounts,
+            'activeStatus' => in_array($status, self::REVIEW_STATUSES, true) ? $status : '',
+            'activeRating' => $rating,
+            'sort' => $request->get('sort', 'latest'),
+            'search' => $request->get('q', ''),
+            'totalReviews' => $statusCounts['all'],
+            'publishedReviews' => $statusCounts['Published'],
+            'pendingReviews' => $statusCounts['Pending'],
+            'averageRating' => round((float) (Review::avg('rating') ?? 0), 1),
             'destCount' => Destination::count(),
-            'reviewCount' => Review::where('status', 'Pending')->count(),
+            'reviewCount' => $statusCounts['Pending'],
             'bookingCount' => Booking::where('status', 'Pending')->count(),
             'msgCount' => Message::where('read', false)->count(),
         ]);
     }
 
-    public function updateReviewStatus($id, $status)
+    private function validateReview(Request $request): array
+    {
+        return $request->validate([
+            'name' => 'required|string|max:120',
+            'tour' => 'required|string|max:160',
+            'rating' => 'required|integer|min:1|max:5',
+            'status' => 'required|in:Pending,Published,Rejected',
+            'text' => 'required|string|max:2000',
+        ]);
+    }
+
+    public function storeReview(Request $request)
+    {
+        $data = $this->validateReview($request);
+        $review = Review::create($data);
+
+        AdminAudit::log('review.created', 'review', $review->id, [
+            'name' => $review->name,
+            'status' => $review->status,
+        ], AdminAudit::actor());
+
+        return back()->with('success', 'Review added successfully.');
+    }
+
+    public function updateReview(Request $request, $id)
     {
         $review = Review::findOrFail($id);
+        $before = $review->status;
+        $review->update($this->validateReview($request));
+
+        AdminAudit::log('review.updated', 'review', $review->id, [
+            'name' => $review->name,
+            'status_from' => $before,
+            'status_to' => $review->status,
+        ], AdminAudit::actor());
+
+        return back()->with('success', 'Review updated successfully.');
+    }
+
+    public function updateReviewStatus($id, $status)
+    {
+        if (! in_array($status, self::REVIEW_STATUSES, true)) {
+            return back()->with('error', 'Invalid review status.');
+        }
+
+        $review = Review::findOrFail($id);
+        $before = $review->status;
         $review->update(['status' => $status]);
 
-        return back()->with('success', 'Review updated!');
+        AdminAudit::log('review.status_changed', 'review', $review->id, [
+            'status_from' => $before,
+            'status_to' => $status,
+        ], AdminAudit::actor());
+
+        return back()->with('success', 'Review marked as ' . $status . '.');
     }
 
     public function destroyReview($id)
     {
         $review = Review::findOrFail($id);
+        $name = $review->name;
         $review->delete();
 
-        return back()->with('success', 'Review deleted!');
+        AdminAudit::log('review.deleted', 'review', $id, [
+            'name' => $name,
+        ], AdminAudit::actor());
+
+        return back()->with('success', 'Review deleted successfully.');
     }
 
     public function messages()
@@ -788,6 +1005,7 @@ class AdminController extends Controller
             'Completed' => 'tag-grey',
             'Cancelled' => 'tag-red',
             'Published' => 'tag-green',
+            'Rejected' => 'tag-red',
             'Draft' => 'tag-grey',
         ];
         $class = $map[$status] ?? 'tag-grey';

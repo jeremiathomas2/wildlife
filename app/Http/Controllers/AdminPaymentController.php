@@ -9,6 +9,7 @@ use App\Models\Destination;
 use App\Models\Message;
 use App\Models\Payment;
 use App\Models\Review;
+use App\Services\AdminAudit;
 use App\Services\PaymentService;
 use App\Services\PaymentSettings;
 use Illuminate\Http\JsonResponse;
@@ -69,6 +70,28 @@ class AdminPaymentController extends Controller
             'payment' => $payment,
             'statuses' => $this->statuses,
         ]));
+    }
+
+    public function destroy(int $id): RedirectResponse
+    {
+        $payment = Payment::findOrFail($id);
+
+        if (! $payment->isDeletable) {
+            return back()->with('error', 'Only pending, processing, cancelled or expired payments can be deleted.');
+        }
+
+        $reference = $payment->merchant_reference;
+        $status = $payment->status;
+
+        $payment->logs()->delete();
+        $payment->delete();
+
+        AdminAudit::log('payment.deleted', 'payment', $id, [
+            'reference' => $reference,
+            'status' => $status,
+        ], AdminAudit::actor());
+
+        return back()->with('success', 'Payment ' . $reference . ' deleted successfully.');
     }
 
     public function verify(int $id): RedirectResponse

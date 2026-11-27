@@ -50,7 +50,7 @@
                         <button type="submit" class="btn btn-soft btn-sm">Mark as Read</button>
                     </form>
                     @endif
-                    <form action="{{ route('admin.messages.destroy', $activeMsg->id) }}" method="POST" onsubmit="return confirm('Delete this message?')">
+                    <form action="{{ route('admin.messages.destroy', $activeMsg->id) }}" method="POST" onsubmit="return confirmFormSubmit(event, 'Delete this message?')">
                         @csrf
                         @method('DELETE')
                         <button type="submit" class="btn btn-danger btn-sm">Delete</button>

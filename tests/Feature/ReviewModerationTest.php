@@ -44,7 +44,7 @@ class ReviewModerationTest extends TestCase
         $this->loginAdmin();
         $review = $this->createReview();
 
-        $response = $this->put(route('admin.reviews.update', [$review->id, 'Published']));
+        $response = $this->put(route('admin.reviews.status', [$review->id, 'Published']));
         $response->assertRedirect();
 
         $this->assertDatabaseHas('reviews', [
@@ -58,13 +58,70 @@ class ReviewModerationTest extends TestCase
         $this->loginAdmin();
         $review = $this->createReview();
 
-        $response = $this->put(route('admin.reviews.update', [$review->id, 'Rejected']));
+        $response = $this->put(route('admin.reviews.status', [$review->id, 'Rejected']));
         $response->assertRedirect();
 
         $this->assertDatabaseHas('reviews', [
             'id' => $review->id,
             'status' => 'Rejected',
         ]);
+    }
+
+    public function test_admin_can_add_review(): void
+    {
+        $this->loginAdmin();
+
+        $response = $this->post(route('admin.reviews.store'), [
+            'name' => 'New Guest',
+            'tour' => 'Kilimanjaro Trek',
+            'rating' => 4,
+            'status' => 'Published',
+            'text' => 'A wonderful trip with great guides.',
+        ]);
+
+        $response->assertRedirect();
+        $this->assertDatabaseHas('reviews', [
+            'name' => 'New Guest',
+            'rating' => 4,
+            'status' => 'Published',
+        ]);
+    }
+
+    public function test_admin_can_edit_review(): void
+    {
+        $this->loginAdmin();
+        $review = $this->createReview();
+
+        $response = $this->put(route('admin.reviews.update', $review->id), [
+            'name' => 'Updated Guest',
+            'tour' => 'Ngorongoro Safari',
+            'rating' => 3,
+            'status' => 'Rejected',
+            'text' => 'Updated review text.',
+        ]);
+
+        $response->assertRedirect();
+        $this->assertDatabaseHas('reviews', [
+            'id' => $review->id,
+            'name' => 'Updated Guest',
+            'rating' => 3,
+            'status' => 'Rejected',
+        ]);
+    }
+
+    public function test_review_creation_validates_rating(): void
+    {
+        $this->loginAdmin();
+
+        $response = $this->post(route('admin.reviews.store'), [
+            'name' => 'Invalid Guest',
+            'tour' => 'Day Trip',
+            'rating' => 6,
+            'status' => 'Pending',
+            'text' => 'Too many stars.',
+        ]);
+
+        $response->assertSessionHasErrors('rating');
     }
 
     public function test_delete_review(): void

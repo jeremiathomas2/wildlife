@@ -207,6 +207,7 @@
         .stat-trend{font-size:12px;font-weight:700;padding:3px 8px;border-radius:20px;}
         .stat-trend.up{color:var(--success);background:var(--acacia-100);}
         .stat-trend.down{color:var(--danger);background:var(--danger-100);}
+        .stat-trend.flat{color:var(--ink-soft);background:var(--sand-100);}
         .stat-value{font-family:'Raleway',sans-serif;font-size:30px;color:var(--coffee-900);position:relative;}
         .stat-label{font-size:13px;color:var(--ink-soft);margin-top:4px;position:relative;}
 
@@ -214,25 +215,36 @@
         .panel{background:var(--white);border:1px solid var(--line);border-radius:var(--radius-md);box-shadow:var(--shadow-sm);overflow:hidden;}
         .panel-head{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 14px;border-bottom:1px solid var(--line);}
         .panel-head h3{font-size:16.5px;}
+        .panel-head .panel-sub{display:block;font-size:11.5px;color:var(--ink-soft);margin-top:3px;}
         .panel-head .link{font-size:12.5px;font-weight:700;color:var(--terracotta-600);cursor:pointer;}
+        .panel-head .link.trend-up{color:var(--success);cursor:default;}
+        .panel-head .link.trend-down{color:var(--danger);cursor:default;}
+        .panel-head .link.trend-flat{color:var(--ink-soft);cursor:default;}
         .panel-body{padding:18px 20px 20px;}
 
         /* Bar Chart */
-        .bars{display:flex;align-items:flex-end;gap:10px;height:170px;padding-top:10px;}
+        .bars{display:flex;align-items:flex-end;gap:10px;height:170px;padding-top:22px;}
         .bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;height:100%;justify-content:flex-end;}
         .bar{
             width:100%;max-width:30px;border-radius:6px 6px 2px 2px;
             background:linear-gradient(180deg,var(--terracotta-500),var(--terracotta-600));
             transition:height .6s cubic-bezier(.2,.8,.2,1);position:relative;
         }
+        .bar::after{content:attr(data-value);position:absolute;left:50%;top:-18px;transform:translateX(-50%);font-size:11px;font-weight:700;color:var(--coffee-900);}
         .bar-col:nth-child(even) .bar{background:linear-gradient(180deg,var(--gold-500),#bb8636);}
+        .bar-col.is-current .bar{box-shadow:0 0 0 3px rgba(212,162,76,.28);}
         .bar-label{font-size:11px;color:var(--ink-soft);font-weight:600;}
+        .chart-empty{display:flex;align-items:center;justify-content:center;height:148px;border:1px dashed var(--line);border-radius:var(--radius-md);font-size:13px;color:var(--ink-soft);}
 
         .donut-wrap{display:flex;align-items:center;gap:18px;}
+        .donut-total{font-size:22px;font-weight:800;fill:var(--coffee-900);}
+        .donut-caption{font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;fill:var(--ink-soft);}
         .legend{display:flex;flex-direction:column;gap:10px;flex:1;}
         .legend-item{display:flex;align-items:center;gap:9px;font-size:13px;}
         .legend-dot{width:10px;height:10px;border-radius:3px;flex:none;}
-        .legend-item b{margin-left:auto;color:var(--coffee-900);}
+        .legend-item b{margin-left:auto;color:var(--coffee-900);white-space:nowrap;}
+        .legend-item b small{font-weight:600;color:var(--ink-soft);}
+        .legend-item.is-empty{opacity:.55;}
 
         .activity-list{display:flex;flex-direction:column;gap:3px;}
         .activity-row{display:flex;gap:12px;padding:11px 0;border-bottom:1px dashed var(--line);}
@@ -249,6 +261,7 @@
         .table-toolbar{display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap;}
         .chip-filters{display:flex;gap:8px;flex-wrap:wrap;}
         .chip{padding:7px 14px;border-radius:20px;font-size:12.5px;font-weight:600;background:var(--sand-100);color:var(--coffee-700);border:1px solid transparent;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none;}
+        .chip-count{margin-left:6px;font-size:11px;opacity:.7;}
         .chip.active{background:var(--coffee-900);color:#fff;}
         .table-search{display:flex;align-items:center;gap:8px;background:var(--sand-50);border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;margin-left:auto;min-width:200px;}
         .table-search svg{width:15px;height:15px;color:var(--ink-soft);}
@@ -426,16 +439,45 @@
         .modal-foot{display:flex;justify-content:flex-end;gap:10px;padding:18px 24px;border-top:1px solid var(--line);}
 
 
-        /* Toast */
-        #toastHost{position:fixed;bottom:24px;right:24px;z-index:600;display:flex;flex-direction:column;gap:10px;}
+        /* Toast — centered system cards */
+        #toastHost{position:fixed;inset:0;z-index:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;pointer-events:none;}
         .toast{
-            background:var(--coffee-900);color:#fff;padding:13px 18px;border-radius:11px;font-size:13.5px;font-weight:600;
-            box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:10px;min-width:240px;animation:toastIn .3s ease;
+            pointer-events:auto;background:var(--white);color:var(--coffee-900);border:1px solid var(--line);
+            border-radius:18px;box-shadow:0 26px 60px -20px rgba(36,20,8,.38);
+            display:flex;align-items:center;gap:14px;padding:16px 18px;
+            width:min(420px,calc(100vw - 32px));animation:toastPop .4s cubic-bezier(.2,.9,.25,1.15);
         }
-        .toast.success{background:var(--acacia-600);}
-        .toast.error{background:var(--danger);}
-        .toast svg{width:17px;height:17px;flex:none;}
-        @keyframes toastIn{from{opacity:0;transform:translateX(20px);}to{opacity:1;transform:translateX(0);}}
+        .toast.is-leaving{animation:toastOut .26s ease forwards;}
+        .toast-icon{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;background:var(--acacia-100);color:var(--acacia-600);}
+        .toast-icon svg{width:23px;height:23px;}
+        .toast.error .toast-icon{background:var(--danger-100);color:var(--danger);}
+        .toast.info .toast-icon{background:var(--terracotta-100);color:var(--terracotta-600);}
+        .toast.success .toast-icon svg path{stroke-dasharray:30;stroke-dashoffset:30;animation:drawTick .45s .12s ease-out forwards;}
+        .toast.error .toast-icon svg{animation:iconShake .45s ease;}
+        .toast-copy{min-width:0;flex:1;}
+        .toast-title{font-size:14px;font-weight:800;line-height:1.2;}
+        .toast-desc{font-size:12.5px;color:var(--ink-soft);line-height:1.5;margin-top:3px;overflow-wrap:anywhere;}
+        .toast-close{width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex:none;color:var(--ink-soft);font-size:17px;line-height:1;}
+        .toast-close:hover{background:var(--sand-100);color:var(--coffee-900);}
+        @keyframes toastPop{from{opacity:0;transform:translateY(16px) scale(.94);}to{opacity:1;transform:none;}}
+        @keyframes toastOut{to{opacity:0;transform:translateY(-10px) scale(.96);}}
+        @keyframes drawTick{to{stroke-dashoffset:0;}}
+        @keyframes iconShake{0%,100%{transform:rotate(0);}25%{transform:rotate(-9deg);}50%{transform:rotate(9deg);}75%{transform:rotate(-4deg);}}
+
+        /* Confirm dialog — replaces native window.confirm */
+        .confirm-backdrop{position:fixed;inset:0;z-index:650;background:rgba(36,20,8,.55);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:20px;animation:confirmFade .2s ease;}
+        .confirm-card{background:var(--white);border-radius:20px;box-shadow:0 30px 80px -20px rgba(36,20,8,.45);width:min(420px,100%);padding:24px;animation:toastPop .3s cubic-bezier(.2,.9,.25,1.15);}
+        .confirm-icon{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--danger-100);color:var(--danger);margin-bottom:16px;}
+        .confirm-icon svg{width:23px;height:23px;}
+        .confirm-title{font-size:18px;font-weight:800;color:var(--coffee-900);}
+        .confirm-desc{font-size:13px;color:var(--ink-soft);line-height:1.6;margin-top:6px;overflow-wrap:anywhere;}
+        .confirm-type{margin-top:16px;}
+        .confirm-type label{display:block;font-size:12px;font-weight:700;color:var(--coffee-700);margin-bottom:7px;}
+        .confirm-type input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--sand-50);color:var(--coffee-900);font-size:13px;letter-spacing:.04em;}
+        .confirm-type input:focus{outline:none;border-color:var(--acacia-600);box-shadow:0 0 0 3px rgba(63,107,63,.12);}
+        .confirm-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:22px;}
+        .confirm-actions .btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none;}
+        @keyframes confirmFade{from{opacity:0;}to{opacity:1;}}
 
 
         /* Responsive */
@@ -465,6 +507,155 @@
             *{animation-duration:.001ms !important;transition-duration:.001ms !important;}
         }
     </style>
+    <script>
+        (function () {
+            const toastSeen = new Set();
+            const icons = {
+                success: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>',
+                error: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v5"></path><path d="M12 16.5h.01"></path></svg>',
+                info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5"></path><path d="M12 8h.01"></path></svg>'
+            };
+            const titles = { success: 'Success', error: 'Something went wrong', info: 'Notice' };
+
+            function escapeHtml(value) {
+                return String(value == null ? '' : value)
+                    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+            }
+
+            window.toast = function (message, type, title) {
+                const kind = type === 'success' || type === 'error' ? type : 'info';
+                const payload = (message && typeof message === 'object') ? message : { description: message };
+                const heading = title || payload.title || titles[kind];
+                const description = payload.description || '';
+                const key = kind + '|' + heading + '|' + description;
+                if (toastSeen.has(key)) return;
+                toastSeen.add(key);
+
+                let host = document.getElementById('toastHost');
+                if (!host) {
+                    host = document.createElement('div');
+                    host.id = 'toastHost';
+                    (document.body || document.documentElement).appendChild(host);
+                }
+
+                const el = document.createElement('div');
+                el.className = 'toast ' + kind;
+                el.setAttribute('role', kind === 'error' ? 'alert' : 'status');
+                el.innerHTML =
+                    '<div class="toast-icon">' + icons[kind] + '</div>' +
+                    '<div class="toast-copy"><div class="toast-title">' + escapeHtml(heading) + '</div>' +
+                    '<div class="toast-desc">' + escapeHtml(description) + '</div></div>' +
+                    '<button type="button" class="toast-close" aria-label="Dismiss">&times;</button>';
+
+                host.appendChild(el);
+                let done = false;
+                function dismiss() {
+                    if (done) return;
+                    done = true;
+                    el.classList.add('is-leaving');
+                    setTimeout(function () { el.remove(); toastSeen.delete(key); }, 260);
+                }
+                el.querySelector('.toast-close').addEventListener('click', dismiss);
+                setTimeout(dismiss, 4200);
+            };
+
+            const trashIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="M19 6l-1 14H6L5 6"></path><path d="M10 11v5"></path><path d="M14 11v5"></path></svg>';
+
+            window.confirmAction = function (message, options) {
+                return new Promise(function (resolve) {
+                    const opts = (options && typeof options === 'object') ? options : {};
+                    const payload = (message && typeof message === 'object') ? message : {};
+                    const description = payload.description || (typeof message === 'string' ? message : '');
+                    const title = opts.title || payload.title || 'Confirm delete';
+                    const confirmLabel = opts.confirmLabel || 'Confirm delete';
+                    const cancelLabel = opts.cancelLabel || 'Cancel';
+                    const requireType = opts.requireType !== false;
+
+                    const backdrop = document.createElement('div');
+                    backdrop.className = 'confirm-backdrop';
+                    backdrop.setAttribute('role', 'dialog');
+                    backdrop.setAttribute('aria-modal', 'true');
+                    backdrop.innerHTML =
+                        '<div class="confirm-card">' +
+                            '<div class="confirm-icon">' + trashIcon + '</div>' +
+                            '<div class="confirm-title">' + escapeHtml(title) + '</div>' +
+                            '<div class="confirm-desc">' + escapeHtml(description) + '</div>' +
+                            (requireType ?
+                                '<div class="confirm-type">' +
+                                    '<label for="confirmTyped">Type <strong>DELETE</strong> to confirm this action</label>' +
+                                    '<input type="text" id="confirmTyped" autocomplete="off" spellcheck="false" placeholder="DELETE">' +
+                                '</div>' : '') +
+                            '<div class="confirm-actions">' +
+                                '<button type="button" class="btn btn-ghost" data-confirm-cancel>' + escapeHtml(cancelLabel) + '</button>' +
+                                '<button type="button" class="btn btn-danger" data-confirm-ok' + (requireType ? ' disabled' : '') + '>' + escapeHtml(confirmLabel) + '</button>' +
+                            '</div>' +
+                        '</div>';
+
+                    (document.body || document.documentElement).appendChild(backdrop);
+
+                    const okButton = backdrop.querySelector('[data-confirm-ok]');
+                    const typed = backdrop.querySelector('#confirmTyped');
+                    function canConfirm() {
+                        return !requireType || (typed && typed.value.trim() === 'DELETE');
+                    }
+                    if (typed) {
+                        typed.addEventListener('input', function () { okButton.disabled = !canConfirm(); });
+                    }
+
+                    let settled = false;
+                    function finish(result) {
+                        if (settled || !canConfirm()) return;
+                        settled = true;
+                        document.removeEventListener('keydown', onKeydown);
+                        backdrop.remove();
+                        resolve(result);
+                        if (result && typeof opts.onConfirm === 'function') opts.onConfirm();
+                    }
+                    function onKeydown(e) {
+                        if (e.key === 'Escape') finish(false);
+                        if (e.key === 'Enter' && canConfirm()) finish(true);
+                    }
+
+                    backdrop.querySelector('[data-confirm-cancel]').addEventListener('click', function () {
+                        if (settled) return;
+                        settled = true;
+                        document.removeEventListener('keydown', onKeydown);
+                        backdrop.remove();
+                        resolve(false);
+                    });
+                    okButton.addEventListener('click', function () { finish(true); });
+                    backdrop.addEventListener('click', function (e) {
+                        if (e.target === backdrop) {
+                            if (settled) return;
+                            settled = true;
+                            document.removeEventListener('keydown', onKeydown);
+                            backdrop.remove();
+                            resolve(false);
+                        }
+                    });
+                    document.addEventListener('keydown', onKeydown);
+                    (typed || okButton).focus();
+                });
+            };
+
+            window.confirmFormSubmit = function (event, message, options) {
+                if (event && typeof event.preventDefault === 'function') event.preventDefault();
+                const form = event && event.target ? event.target : null;
+                confirmAction(message, options).then(function (ok) {
+                    if (ok && form) form.submit();
+                });
+                return false;
+            };
+
+            @if(session('success'))
+                toast(@json(session('success')), 'success');
+            @endif
+            @if(session('error'))
+                toast(@json(session('error')), 'error');
+            @endif
+        })();
+    </script>
 </head>
 <body>
     <div id="app" class="show">
@@ -665,24 +856,11 @@
             </header>
 
             <div class="view-wrap">
-                <!-- Session Messages -->
-                @if(session('success'))
-                    <div id="toastHost">
-                        <div class="toast success">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M20 6 9 17l-5-5"></path>
-                            </svg>
-                            <span>{{ session('success') }}</span>
-                        </div>
-                    </div>
-                @endif
-
                 <!-- Content -->
                 @yield('content')
             </div>
         </div>
     </div>
-    <div id="toastHost"></div>
     <script>
         // Auto-logout timer (5 minutes in milliseconds)
         const AUTO_LOGOUT_TIME = 5 * 60 * 1000;
@@ -722,15 +900,6 @@
             const wasOpen = drop.classList.contains('open');
             document.querySelectorAll('.sb-drop').forEach(d => d.classList.remove('open'));
             if(!wasOpen) drop.classList.add('open');
-        }
-
-        function toast(msg, type='default'){
-            const host = document.getElementById('toastHost');
-            const el = document.createElement('div');
-            el.className = 'toast ' + (type==='success'?'success':type==='error'?'error':'');
-            el.innerHTML = (type==='success' ? '<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 6 9 17l-5-5\"></path></svg>' : '') + '<span>'+msg+'</span>';
-            host.appendChild(el);
-            setTimeout(()=>{ el.style.opacity='0'; el.style.transform='translateX(20px)'; el.style.transition='all .25s'; setTimeout(()=>el.remove(),250); }, 3000);
         }
 
         function openModal(id){ document.getElementById(id).classList.add('show'); }

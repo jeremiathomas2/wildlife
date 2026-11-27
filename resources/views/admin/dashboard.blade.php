@@ -31,7 +31,7 @@
                         <path d="M16 2v4M8 2v4M3 9h18"></path>
                     </svg>
                 </div>
-                <span class="stat-trend up">+12.4%</span>
+                <span class="stat-trend {{ $bookingsTrendDirection }}">{{ $bookingsTrendLabel }}</span>
             </div>
             <div class="stat-value" id="statBookings">{{ $totalBookings }}</div>
             <div class="stat-label">Total bookings</div>
@@ -79,62 +79,61 @@
     <div class="panel-grid">
         <div class="panel">
             <div class="panel-head">
-                <h3>Bookings — last 7 months</h3>
-                <span class="link">+ 18% vs prior period</span>
+                <div>
+                    <h3>Bookings — last 7 months</h3>
+                    <span class="panel-sub">{{ $bookingsRangeLabel }}</span>
+                </div>
+                <span class="link trend-{{ $bookingsTrendDirection }}" title="{{ $bookingsCurrentTotal }} bookings vs {{ $bookingsPreviousTotal }} in the prior period">
+                    {{ $bookingsTrendLabel }} vs prior period
+                </span>
             </div>
             <div class="panel-body">
-                <div class="bars" id="bookingsChart">
-                    <div class="bar-col">
-                        <div class="bar" style="height: 60%;"></div>
-                        <div class="bar-label">Jan</div>
+                @if($bookingsCurrentTotal > 0)
+                    <div class="bars" id="bookingsChart" role="img" aria-label="Bookings by month from {{ $bookingsRangeLabel }}">
+                        @foreach($bookingsSeries as $index => $month)
+                            @php($barHeight = $month['count'] > 0 ? max(6, (int) round(($month['count'] / $bookingsMax) * 100)) : 2)
+                            <div class="bar-col {{ $index === count($bookingsSeries) - 1 ? 'is-current' : '' }}" title="{{ $month['full_label'] }}: {{ $month['count'] }} bookings">
+                                <div class="bar" style="height: {{ $barHeight }}%;" data-value="{{ $month['count'] }}"></div>
+                                <div class="bar-label">{{ $month['label'] }}</div>
+                            </div>
+                        @endforeach
                     </div>
-                    <div class="bar-col">
-                        <div class="bar" style="height: 70%;"></div>
-                        <div class="bar-label">Feb</div>
-                    </div>
-                    <div class="bar-col">
-                        <div class="bar" style="height: 50%;"></div>
-                        <div class="bar-label">Mar</div>
-                    </div>
-                    <div class="bar-col">
-                        <div class="bar" style="height: 80%;"></div>
-                        <div class="bar-label">Apr</div>
-                    </div>
-                    <div class="bar-col">
-                        <div class="bar" style="height: 75%;"></div>
-                        <div class="bar-label">May</div>
-                    </div>
-                    <div class="bar-col">
-                        <div class="bar" style="height: 90%;"></div>
-                        <div class="bar-label">Jun</div>
-                    </div>
-                    <div class="bar-col">
-                        <div class="bar" style="height: 50%;"></div>
-                        <div class="bar-label">Jul</div>
-                    </div>
-                </div>
+                @else
+                    <div class="chart-empty">No bookings in the last 7 months yet.</div>
+                @endif
             </div>
         </div>
         <div class="panel">
             <div class="panel-head">
-                <h3>Bookings by category</h3>
+                <div>
+                    <h3>Bookings by category</h3>
+                    <span class="panel-sub">{{ $categoryTotal }} total bookings</span>
+                </div>
             </div>
             <div class="panel-body">
                 <div class="donut-wrap">
-                    <svg width="120" height="120" viewBox="0 0 120 120" id="donutChart">
+                    <svg width="120" height="120" viewBox="0 0 120 120" id="donutChart" role="img" aria-label="Bookings by tour category">
                         <circle cx="60" cy="60" r="50" fill="none" stroke="#E9DCC0" stroke-width="14"/>
+                        @foreach($categorySegments as $segment)
+                            <circle cx="60" cy="60" r="50" fill="none" stroke="{{ $segment['color'] }}" stroke-width="14"
+                                    stroke-dasharray="{{ $segment['dash'] }}" stroke-dashoffset="{{ $segment['offset'] }}"
+                                    transform="rotate(-90 60 60)">
+                                <title>{{ $segment['label'] }}: {{ $segment['count'] }} ({{ $segment['percent'] }}%)</title>
+                            </circle>
+                        @endforeach
+                        <text x="60" y="56" text-anchor="middle" class="donut-total">{{ $categoryTotal }}</text>
+                        <text x="60" y="70" text-anchor="middle" class="donut-caption">Bookings</text>
                     </svg>
                     <div class="legend" id="donutLegend">
-                        <div class="legend-item">
-                            <span class="legend-dot" style="background: #C2592B;"></span>
-                            Day Trips
-                            <b>{{ $dayTripCount }}</b>
-                        </div>
-                        <div class="legend-item">
-                            <span class="legend-dot" style="background: #D4A24C;"></span>
-                            Multi-Day Safaris
-                            <b>{{ $multiDayCount }}</b>
-                        </div>
+                        @forelse($bookingsByCategory as $row)
+                            <div class="legend-item {{ $row['count'] === 0 ? 'is-empty' : '' }}">
+                                <span class="legend-dot" style="background: {{ $row['color'] }};"></span>
+                                {{ $row['label'] }}
+                                <b>{{ $row['count'] }} <small>({{ $row['percent'] }}%)</small></b>
+                            </div>
+                        @empty
+                            <div class="legend-item">No bookings yet.</div>
+                        @endforelse
                     </div>
                 </div>
             </div>

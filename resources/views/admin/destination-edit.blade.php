@@ -470,7 +470,7 @@ $iconOptions = ['fa-leaf','fa-water','fa-mountain','fa-mug-hot','fa-users','fa-u
     </form>
 
     <div style="margin-top:26px;padding-top:18px;border-top:1px solid var(--line);">
-        <form method="POST" action="{{ route('admin.destinations.destroy', $dest->id) }}" onsubmit="return confirm('Delete &quot;{{ $dest->name }}&quot;? This removes it from the live site listings.')">
+        <form method="POST" action="{{ route('admin.destinations.destroy', $dest->id) }}" onsubmit="return confirmFormSubmit(event, {{ json_encode('Delete "'.$dest->name.'"? This removes it from the live site listings.') }})">
             @csrf
             @method('DELETE')
             <button type="submit" class="btn btn-danger">Delete destination</button>

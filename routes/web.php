@@ -255,6 +255,7 @@ Route::prefix('live')->name('admin.')->middleware(AdminAuth::class)->group(funct
     Route::match(['GET', 'POST'], '/payments/settings/ipns', [AdminPaymentController::class, 'ipnList'])->name('payments.settings.ipns');
     Route::get('/payments', [AdminPaymentController::class, 'index'])->name('payments');
     Route::get('/payments/{id}', [AdminPaymentController::class, 'show'])->name('payments.show');
+    Route::delete('/payments/{id}', [AdminPaymentController::class, 'destroy'])->name('payments.destroy');
     Route::post('/payments/{id}/verify', [AdminPaymentController::class, 'verify'])->name('payments.verify');
     Route::post('/payments/{id}/status', [AdminPaymentController::class, 'markStatus'])->name('payments.status');
 
@@ -272,7 +273,9 @@ Route::prefix('live')->name('admin.')->middleware(AdminAuth::class)->group(funct
 
     // Reviews
     Route::get('/reviews', [AdminController::class, 'reviews'])->name('reviews');
-    Route::put('/reviews/{id}/{status}', [AdminController::class, 'updateReviewStatus'])->name('reviews.update');
+    Route::post('/reviews', [AdminController::class, 'storeReview'])->name('reviews.store');
+    Route::put('/reviews/{id}', [AdminController::class, 'updateReview'])->name('reviews.update');
+    Route::put('/reviews/{id}/{status}', [AdminController::class, 'updateReviewStatus'])->name('reviews.status');
     Route::delete('/reviews/{id}', [AdminController::class, 'destroyReview'])->name('reviews.destroy');
 
     // Messages

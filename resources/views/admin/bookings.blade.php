@@ -179,7 +179,7 @@
                                         </button>
                                     </div>
                                 </div>
-                                <form action="{{ route('admin.bookings.destroy', $booking->id) }}" method="POST" onsubmit="return confirm('Delete this booking?')">
+                                <form action="{{ route('admin.bookings.destroy', $booking->id) }}" method="POST" onsubmit="return confirmFormSubmit(event, 'Delete this booking?')">
                                     @csrf
                                     @method('DELETE')
                                     <button class="danger" type="submit" title="Delete">
