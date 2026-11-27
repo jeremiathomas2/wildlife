@@ -18,7 +18,7 @@
             '@type' => 'TravelAgency',
             'name' => 'Tanzania Daily Tours & Safari',
             'telephone' => '+255623975934',
-            'email' => 'info.tanzaniadailytours@gmail.com',
+            'email' => 'info@tanzaniadailytoursandsafari.com',
             'address' => [
                 '@type' => 'PostalAddress',
                 'streetAddress' => 'Wakala wa Vipimo, Moshi',
@@ -111,7 +111,7 @@
               <i class="fas fa-envelope" style="font-size:1.3rem;margin:2px 0 0;"></i>
               <div>
                 <h4>Email</h4>
-                <p><a href="mailto:info.tanzaniadailytours@gmail.com" style="color:var(--primary);font-weight:700;">info.tanzaniadailytours@gmail.com</a></p>
+                <p><a href="mailto:info@tanzaniadailytoursandsafari.com" style="color:var(--primary);font-weight:700;">info@tanzaniadailytoursandsafari.com</a></p>
               </div>
             </div>
           </div>

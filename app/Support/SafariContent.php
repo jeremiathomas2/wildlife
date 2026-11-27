@@ -98,7 +98,7 @@ class SafariContent
             'phone' => '+255 623 975 934',
             'phoneHref' => 'tel:+255623975934',
             'whatsapp' => '255623975934',
-            'email' => 'info.tanzaniadailytours@gmail.com',
+            'email' => 'info@tanzaniadailytoursandsafari.com',
             'location' => 'Moshi • Arusha • Tanzania',
             'ga' => 'G-JS83PTXEYM',
             'tawk' => 'https://embed.tawk.to/6a452b6d59a11c1d46cc69ff/1jsf339th',

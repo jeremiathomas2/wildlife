@@ -33,7 +33,7 @@
         'name' => 'Tanzania Daily Tours & Safari',
         'url' => 'https://www.tanzaniadailytoursandsafari.com',
         'telephone' => '+255623975934',
-        'email' => 'info.tanzaniadailytours@gmail.com',
+        'email' => 'info@tanzaniadailytoursandsafari.com',
         'image' => 'https://res.cloudinary.com/aenplcpl/image/upload/f_auto,q_auto,w_1200/v1782890323/safari-serengeti_agwjrp.jpg',
         'address' => ['@type' => 'PostalAddress', 'addressLocality' => 'Moshi', 'addressCountry' => 'TZ'],
         'sameAs' => [
@@ -78,8 +78,6 @@
       <button class="btn btn-outline" data-booking="true">PLAN YOUR SAFARI</button>
     </div>
   </div>
-
-  <div class="scroll-cue" aria-hidden="true"><span></span>Scroll</div>
 
   <div class="hero-controls">
     <div class="hero-dots" role="tablist" aria-label="Hero slides">
@@ -568,7 +566,7 @@
       <p>From a single unforgettable day to a once-in-a-lifetime safari, your journey starts here.</p>
       <div class="booking-actions">
         <button class="btn btn-primary" data-booking="true">BOOK A TRIP</button>
-        <a href="mailto:info.tanzaniadailytours@gmail.com" class="btn btn-outline-dark">CONTACT US</a>
+        <a href="mailto:info@tanzaniadailytoursandsafari.com" class="btn btn-outline-dark">CONTACT US</a>
         <a href="https://wa.me/255623975934" target="_blank" rel="noopener" class="btn btn-outline-dark"><i class="fab fa-whatsapp"></i> WHATSAPP US</a>
       </div>
     </div>

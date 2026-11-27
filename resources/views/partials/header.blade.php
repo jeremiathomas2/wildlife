@@ -11,14 +11,6 @@
     $travelers = ['2 Adults', '1 Adult', 'Family', 'Group (4+)'];
     $brand = \App\Support\SafariContent::site();
     $logoWhite = (isset($contents) && !empty($contents['logo_white']->value ?? null)) ? $contents['logo_white']->value : $brand['logos']['white'];
-    $brandTag = trim((string)($brand['tagline'] ?? ''));
-    if ($brandTag !== '' && stripos($brand['name'], $brandTag) !== false) {
-        $brandTop = trim(str_ireplace($brandTag, '', $brand['name']));
-        $brandBottom = $brandTag;
-    } else {
-        $brandTop = $brand['name'];
-        $brandBottom = $brandTag;
-    }
 @endphp
 
 <!-- MAIN NAV -->
@@ -26,10 +18,6 @@
   <div class="container">
     <a href="{{ $homeHref }}" class="logo logo-wrap" aria-label="Tanzania Daily Tours & Safari home">
       <img class="logo-img" src="{{ $logoWhite }}" alt="Tanzania Daily Tours & Safari" width="48" height="46" fetchpriority="high" />
-      <span class="logo-text">
-        <span class="logo-top">{{ $brandTop }}</span>
-        <span class="logo-bottom">{{ $brandBottom }}</span>
-      </span>
     </a>
 
     <nav aria-label="Main navigation">
@@ -99,7 +87,6 @@
 <!-- MOBILE NAV -->
 <nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation">
   <button class="mobile-close" id="mobileClose" aria-label="Close menu">&times;</button>
-  <div class="mobile-brand">{{ $brand['name'] }}</div>
   <a href="{{ route('home') }}">HOME</a>
   <a href="{{ route('tours.index') }}">TOURS</a>
   <a href="{{ route('safaris') }}">SAFARIS</a>

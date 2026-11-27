@@ -1071,6 +1071,42 @@
     window.addEventListener('orientationchange', syncBarHeight);
   }
 
+  /* ============================== POLICY TIMELINE ============================== */
+  /* Drives the vertical scroll-progress line beside the Terms / Privacy headings. */
+  function initPolicyTimeline() {
+    var layouts = $$('.policy-layout');
+    if (!layouts.length) return;
+
+    var ticking = false;
+    function update() {
+      layouts.forEach(function (layout) {
+        var progress = $('.policy-timeline-progress', layout);
+        var rows = $$('.policy-row', layout);
+        if (!progress || !rows.length) return;
+
+        var track = $('.policy-rows', layout) || layout;
+        var rect = track.getBoundingClientRect();
+        var anchor = Math.min(window.innerHeight * 0.35, 260);
+        var ratio = rect.height > 0 ? (anchor - rect.top) / rect.height : 0;
+        ratio = Math.max(0, Math.min(1, ratio));
+        progress.style.height = (ratio * 100).toFixed(2) + '%';
+
+        rows.forEach(function (row) {
+          row.classList.toggle('is-passed', row.getBoundingClientRect().top <= anchor);
+        });
+      });
+    }
+    function requestUpdate() {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(function () { update(); ticking = false; });
+    }
+
+    update();
+    window.addEventListener('scroll', requestUpdate, { passive: true });
+    window.addEventListener('resize', requestUpdate);
+  }
+
   /* ============================== INIT ============================== */
   function init() {
     bindMobileNav();
@@ -1082,6 +1118,7 @@
     flushQueue();
     renderTours();
     observeReveals();
+    initPolicyTimeline();
     setTimeout(animateCounters, 400);
     loadRates();
     initBarHeight();
