@@ -8,6 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Raleway:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+    @stack('styles')
     <style>
         :root{
             --sand-50:#FBF7EF;
@@ -179,6 +180,25 @@
         .tb-live::before{
             content:"";width:7px;height:7px;border-radius:50%;background:var(--acacia-600);box-shadow:0 0 0 0 rgba(94,110,63,.5);animation:pulse 2s infinite;
         }
+        .tb-profile-wrap{position:relative;}
+        .tb-profile{display:flex;align-items:center;gap:10px;padding:4px 10px 4px 4px;border-radius:12px;border:1.5px solid var(--line);background:var(--white);text-decoration:none;color:inherit;cursor:pointer;font:inherit;}
+        .tb-profile:hover{background:var(--sand-100);}
+        .tb-profile-avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(155deg,var(--acacia-500),var(--acacia-600));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:12px;flex:none;}
+        .tb-profile-text{display:flex;flex-direction:column;line-height:1.2;text-align:left;}
+        .tb-profile-text strong{font-size:12.5px;color:var(--coffee-900);}
+        .tb-profile-text span{font-size:11px;color:var(--ink-soft);}
+        .tb-profile-caret{width:14px;height:14px;color:var(--ink-soft);flex:none;}
+        .tb-profile-menu{position:absolute;right:0;top:calc(100% + 8px);min-width:240px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-lg);padding:8px;display:none;z-index:400;}
+        .tb-profile-menu.show{display:block;}
+        .tb-profile-menu-head{padding:10px 12px 12px;border-bottom:1px solid var(--line);margin-bottom:6px;}
+        .tb-profile-menu-head strong{display:block;font-size:13.5px;color:var(--coffee-900);}
+        .tb-profile-menu-head span{display:block;font-size:12px;color:var(--ink-soft);margin-top:2px;word-break:break-word;}
+        .tb-profile-item{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border-radius:10px;color:var(--coffee-700);font-size:13.5px;font-weight:600;text-decoration:none;background:none;border:none;cursor:pointer;font-family:inherit;text-align:left;}
+        .tb-profile-item:hover{background:var(--sand-100);color:var(--coffee-900);}
+        .tb-profile-item svg{width:16px;height:16px;flex:none;}
+        .tb-profile-item.danger{color:var(--danger);}
+        .tb-profile-item.danger:hover{background:var(--danger-100);}
+        .tb-profile-divider{height:1px;background:var(--line);margin:6px 0;}
         @keyframes pulse{
             0%{box-shadow:0 0 0 0 rgba(94,110,63,.45);}
             70%{box-shadow:0 0 0 7px rgba(94,110,63,0);}
@@ -501,6 +521,7 @@
             .topbar{padding:0 14px;gap:10px;}
             .form-row{grid-template-columns:1fr;}
             .tb-live span{display:none;}
+            .tb-profile-text{display:none;}
             .view-head h2{font-size:22px;}
         }
         @media (prefers-reduced-motion:reduce){
@@ -803,17 +824,6 @@
                     </div>
                 </div>
             </nav>
-            <div class="sb-footer">
-                <a href="{{ route('admin.profile') }}" class="sb-user" style="text-decoration:none;">
-                    <div class="sb-avatar">
-                        {{ $currentAdminUser ? strtoupper(substr($currentAdminUser->name, 0, 2)) : 'AD' }}
-                    </div>
-                    <div class="sb-user-text">
-                        <strong>{{ $currentAdminUser ? $currentAdminUser->name : 'Admin User' }}</strong>
-                        <span>{{ $currentAdminUser ? $currentAdminUser->email : 'admin@example.com' }}</span>
-                    </div>
-                </a>
-            </div>
         </aside>
 
         <!-- Main -->
@@ -842,16 +852,38 @@
                             <path d="M10 14 21 3"></path>
                         </svg>
                     </a>
-                    <form method="POST" action="{{ route('admin.logout') }}" style="display:inline;">
-                        @csrf
-                        <button type="submit" class="tb-iconbtn" aria-label="Log out" title="Log out">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-                                <polyline points="16 17 21 12 16 7"></polyline>
-                                <line x1="21" y1="12" x2="9" y2="12"></line>
-                            </svg>
+                    <div class="tb-profile-wrap" id="tbProfileWrap">
+                        <button type="button" class="tb-profile" id="tbProfileBtn" aria-haspopup="menu" aria-expanded="false" aria-label="Open profile menu">
+                            <div class="tb-profile-avatar">{{ $currentAdminUser ? strtoupper(substr($currentAdminUser->name, 0, 2)) : 'AD' }}</div>
+                            <div class="tb-profile-text">
+                                <strong>{{ $currentAdminUser ? $currentAdminUser->name : 'Admin User' }}</strong>
+                                <span>{{ $currentAdminUser ? ($currentAdminUser->roleLabel() ?? $currentAdminUser->email) : 'admin@example.com' }}</span>
+                            </div>
+                            <svg class="tb-profile-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
                         </button>
-                    </form>
+                        <div class="tb-profile-menu" id="tbProfileMenu" role="menu">
+                            <div class="tb-profile-menu-head">
+                                <strong>{{ $currentAdminUser ? $currentAdminUser->name : 'Admin User' }}</strong>
+                                <span>{{ $currentAdminUser ? $currentAdminUser->email : 'admin@example.com' }}</span>
+                            </div>
+                            <a href="{{ route('admin.profile') }}" class="tb-profile-item" role="menuitem">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                                <span>Profile</span>
+                            </a>
+                            <a href="{{ route('admin.settings') }}" class="tb-profile-item" role="menuitem">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                                <span>Settings</span>
+                            </a>
+                            <div class="tb-profile-divider"></div>
+                            <form method="POST" action="{{ route('admin.logout') }}" style="margin:0;">
+                                @csrf
+                                <button type="submit" class="tb-profile-item danger" role="menuitem">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                                    <span>Logout</span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
                 </div>
             </header>
 
@@ -861,6 +893,8 @@
             </div>
         </div>
     </div>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    @stack('scripts')
     <script>
         // Auto-logout timer (5 minutes in milliseconds)
         const AUTO_LOGOUT_TIME = 5 * 60 * 1000;
@@ -904,6 +938,18 @@
 
         function openModal(id){ document.getElementById(id).classList.add('show'); }
         function closeModal(id){ document.getElementById(id).classList.remove('show'); }
+
+        (function(){
+            const btn = document.getElementById('tbProfileBtn');
+            const menu = document.getElementById('tbProfileMenu');
+            if (!btn || !menu) return;
+            function closeProfileMenu(){ menu.classList.remove('show'); btn.setAttribute('aria-expanded','false'); }
+            function toggleProfileMenu(){ const open = menu.classList.toggle('show'); btn.setAttribute('aria-expanded', open ? 'true' : 'false'); }
+            btn.addEventListener('click', function(e){ e.stopPropagation(); toggleProfileMenu(); });
+            document.addEventListener('click', function(e){ if (!menu.contains(e.target) && !btn.contains(e.target)) closeProfileMenu(); });
+            document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeProfileMenu(); });
+            menu.querySelectorAll('a,button').forEach(el => el.addEventListener('click', function(){ if (el.type !== 'submit') closeProfileMenu(); }));
+        })();
     </script>
 </body>
 </html>

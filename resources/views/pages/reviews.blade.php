@@ -60,19 +60,46 @@
 </section>
 
 <!-- REVIEWS SLIDER -->
-<section class="reviews page-section" id="reviews" style="padding-top:110px;">
+<section class="reviews page-section" id="reviews" style="padding:60px 0 50px;">
   <div class="container">
-    <div class="section-head light reveal">
+    <div class="section-head light reveal" style="margin-bottom:32px;">
       <div class="eyebrow eyebrow-light">TRAVELER STORIES</div>
       <h2 class="display-lg light">WHAT OUR GUESTS SAY</h2>
     </div>
-    <div class="reviews-slider" id="reviewsSlider"></div>
-    <div class="review-dots" id="revDots" role="tablist" aria-label="Reviews"></div>
+    @php
+      $displayReviews = collect($testimonials ?? [])->filter(fn($r) => !empty($r->name) && !empty($r->text))->values();
+    @endphp
+    <div class="reviews-slider" id="reviewsSlider">
+      @forelse($displayReviews as $i => $r)
+        @php
+          $stars = max(1, min(5, (int) ($r->rating ?? 5)));
+          $meta = !empty($r->tour) ? ucwords($r->tour) . ' Tour' : 'Tanzania Tour';
+        @endphp
+        <div class="review-card {{ $i === 0 ? 'active' : '' }}" data-rev="{{ $i }}">
+          <div class="review-quote">"</div>
+          <div class="review-stars">{{ str_repeat('★', $stars) }}</div>
+          <blockquote>{{ $r->text }}</blockquote>
+          <div class="review-author">{{ $r->name }}<span class="review-meta">{{ $meta }}</span></div>
+        </div>
+      @empty
+        <div class="review-card active" data-rev="0">
+          <div class="review-quote">"</div>
+          <div class="review-stars">★★★★★</div>
+          <blockquote>No published reviews yet. Check back soon for traveler stories.</blockquote>
+          <div class="review-author">Tanzania Daily Tours &amp; Safari<span class="review-meta">Traveler Stories</span></div>
+        </div>
+      @endforelse
+    </div>
+    <div class="review-dots" id="revDots" role="tablist" aria-label="Reviews">
+      @foreach($displayReviews as $i => $r)
+        <button class="{{ $i === 0 ? 'active' : '' }}" data-revdot="{{ $i }}" aria-label="Show review {{ $i + 1 }}"></button>
+      @endforeach
+    </div>
     <div class="review-nav">
       <button id="revPrev" aria-label="Previous review"><i class="fas fa-chevron-left"></i></button>
       <button id="revNext" aria-label="Next review"><i class="fas fa-chevron-right"></i></button>
     </div>
-    <p class="review-note" id="reviewsNote">Trusted by travelers worldwide.</p>
+    <p class="review-note" id="reviewsNote">{{ $displayReviews->count() > 0 ? 'Trusted by travelers — verified published reviews.' : 'Published reviews will appear here.' }}</p>
   </div>
 </section>
 

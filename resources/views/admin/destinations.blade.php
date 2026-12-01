@@ -4,7 +4,7 @@
 
 @section('content')
 @php
-$adminIconOptions = ['fa-leaf','fa-water','fa-mountain','fa-mug-hot','fa-users','fa-utensils','fa-camera','fa-tree','fa-sun','fa-swimmer','fa-landmark','fa-hiking','fa-binoculars','fa-elephant','fa-lion','fa-paw','fa-rhino','fa-umbrella-beach','fa-seedling','fa-ship','fa-fish','fa-pencil-ruler','fa-user-tie','fa-calendar-alt','fa-wallet','fa-map','fa-heart','fa-flag','fa-mountain-sun','fa-snowflake','fa-truck-monster'];
+$adminIconOptions = ['fa-leaf','fa-water','fa-mountain','fa-mug-hot','fa-users','fa-utensils','fa-camera','fa-tree','fa-sun','fa-swimmer','fa-landmark','fa-hiking','fa-binoculars','fa-elephant','fa-lion','fa-paw','fa-rhino','fa-umbrella-beach','fa-seedling','fa-ship','fa-fish','fa-pencil-ruler','fa-user-tie','fa-calendar-alt','fa-wallet','fa-map','fa-heart','fa-flag','fa-mountain-sun','fa-snowflake','fa-truck-monster','fa-hippo','fa-campground','fa-hammer','fa-paddles','fa-bicycle','fa-plane','fa-coffee','fa-city'];
 $adminCatLabels = ['day-trip' => 'Day Trip', 'safari' => 'Safari / Multi-Day', 'kilimanjaro' => 'Kilimanjaro', 'cultural' => 'Cultural', 'beach' => 'Beach', 'custom' => 'Custom'];
 @endphp
 <div class="view active">

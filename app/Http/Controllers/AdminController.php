@@ -266,6 +266,262 @@ class AdminController extends Controller
         ]);
     }
 
+    public function dashboardAnalytics(Request $request)
+    {
+        $preset = (string) $request->input('preset', '30d');
+        $allowedPresets = ['today', 'yesterday', '7d', '30d', '90d', 'this_month', 'last_month', 'this_year', 'custom'];
+        if (!in_array($preset, $allowedPresets, true)) {
+            $preset = '30d';
+        }
+
+        $now = now();
+        $dateFrom = null;
+        $dateTo = null;
+        $label = '';
+
+        switch ($preset) {
+            case 'today':
+                $dateFrom = $now->copy()->startOfDay();
+                $dateTo = $now->copy()->endOfDay();
+                $label = 'Today';
+                break;
+            case 'yesterday':
+                $dateFrom = $now->copy()->subDay()->startOfDay();
+                $dateTo = $now->copy()->subDay()->endOfDay();
+                $label = 'Yesterday';
+                break;
+            case '7d':
+                $dateFrom = $now->copy()->subDays(6)->startOfDay();
+                $dateTo = $now->copy()->endOfDay();
+                $label = 'Last 7 days';
+                break;
+            case '30d':
+                $dateFrom = $now->copy()->subDays(29)->startOfDay();
+                $dateTo = $now->copy()->endOfDay();
+                $label = 'Last 30 days';
+                break;
+            case '90d':
+                $dateFrom = $now->copy()->subDays(89)->startOfDay();
+                $dateTo = $now->copy()->endOfDay();
+                $label = 'Last 90 days';
+                break;
+            case 'this_month':
+                $dateFrom = $now->copy()->startOfMonth();
+                $dateTo = $now->copy()->endOfMonth();
+                $label = 'This month';
+                break;
+            case 'last_month':
+                $dateFrom = $now->copy()->subMonthNoOverflow()->startOfMonth();
+                $dateTo = $now->copy()->subMonthNoOverflow()->endOfMonth();
+                $label = 'Last month';
+                break;
+            case 'this_year':
+                $dateFrom = $now->copy()->startOfYear();
+                $dateTo = $now->copy()->endOfYear();
+                $label = 'This year';
+                break;
+            case 'custom':
+                try {
+                    $dateFrom = $request->filled('date_from') ? \Carbon\Carbon::parse($request->input('date_from'))->startOfDay() : $now->copy()->subDays(29)->startOfDay();
+                    $dateTo = $request->filled('date_to') ? \Carbon\Carbon::parse($request->input('date_to'))->endOfDay() : $now->copy()->endOfDay();
+                } catch (\Throwable $e) {
+                    $dateFrom = $now->copy()->subDays(29)->startOfDay();
+                    $dateTo = $now->copy()->endOfDay();
+                }
+                if ($dateFrom->gt($dateTo)) {
+                    [$dateFrom, $dateTo] = [$dateTo->copy()->startOfDay(), $dateFrom->copy()->endOfDay()];
+                }
+                $label = $dateFrom->format('M j, Y') . ' – ' . $dateTo->format('M j, Y');
+                break;
+        }
+
+        $days = max(1, $dateFrom->diffInDays($dateTo) + 1);
+        $prevTo = $dateFrom->copy()->subSecond();
+        $prevFrom = $prevTo->copy()->subDays($days - 1)->startOfDay();
+        $prevLabel = $prevFrom->format('M j, Y') . ' – ' . $prevTo->format('M j, Y');
+
+        $categoryFilter = (string) $request->input('category', 'all');
+        $statusFilter = (string) $request->input('status', 'all');
+        $allowedStatuses = ['all', 'Pending', 'Confirmed', 'Completed', 'Cancelled'];
+        if (!in_array($statusFilter, $allowedStatuses, true)) {
+            $statusFilter = 'all';
+        }
+
+        $bookingsQuery = Booking::with('destination:id,category')->whereBetween('created_at', [$dateFrom, $dateTo]);
+        $prevBookingsQuery = Booking::with('destination:id,category')->whereBetween('created_at', [$prevFrom, $prevTo]);
+
+        if ($statusFilter !== 'all') {
+            $bookingsQuery->where('status', $statusFilter);
+            $prevBookingsQuery->where('status', $statusFilter);
+        }
+
+        $bookings = $bookingsQuery->get();
+        $prevBookings = $prevBookingsQuery->get();
+
+        if ($categoryFilter !== 'all') {
+            $bookings = $bookings->filter(fn($b) => $this->normalizeBookingCategory($b->destination?->category ?? '') === $categoryFilter)->values();
+            $prevBookings = $prevBookings->filter(fn($b) => $this->normalizeBookingCategory($b->destination?->category ?? '') === $categoryFilter)->values();
+        }
+
+        $sumRevenueUsd = function ($collection) {
+            $sum = 0;
+            foreach ($collection as $booking) {
+                $amount = $booking->amount ?? $booking->total_price ?? 0;
+                $currency = $booking->currency ?? 'USD';
+                $sum += CurrencyHelper::convert($amount, $currency, 'USD');
+            }
+            return round($sum, 2);
+        };
+
+        $currentRevenue = $sumRevenueUsd($bookings);
+        $prevRevenue = $sumRevenueUsd($prevBookings);
+        $currentCount = $bookings->count();
+        $prevCount = $prevBookings->count();
+        $currentCompleted = $bookings->where('status', 'Completed')->count() + $bookings->where('status', 'Confirmed')->count();
+        $prevCompleted = $prevBookings->where('status', 'Completed')->count() + $prevBookings->where('status', 'Confirmed')->count();
+        $currentPending = $bookings->where('status', 'Pending')->count();
+        $prevPending = $prevBookings->where('status', 'Pending')->count();
+        $currentCancelled = $bookings->where('status', 'Cancelled')->count();
+        $prevCancelled = $prevBookings->where('status', 'Cancelled')->count();
+
+        $pct = function ($current, $previous) {
+            if ($previous == 0) {
+                return $current > 0 ? 100.0 : 0.0;
+            }
+            return round((($current - $previous) / abs($previous)) * 100, 1);
+        };
+
+        $activeDestinations = Destination::where('status', 'Published')->count();
+        $unreadMessages = Message::where('read', false)->count();
+        $kpis = [
+            ['key' => 'bookings', 'label' => 'Bookings', 'value' => $currentCount, 'previous' => $prevCount, 'change' => $pct($currentCount, $prevCount), 'format' => 'number'],
+            ['key' => 'revenue', 'label' => 'Revenue (USD)', 'value' => $currentRevenue, 'previous' => $prevRevenue, 'change' => $pct($currentRevenue, $prevRevenue), 'format' => 'currency'],
+            ['key' => 'completed', 'label' => 'Confirmed/Completed', 'value' => $currentCompleted, 'previous' => $prevCompleted, 'change' => $pct($currentCompleted, $prevCompleted), 'format' => 'number'],
+            ['key' => 'pending', 'label' => 'Pending', 'value' => $currentPending, 'previous' => $prevPending, 'change' => $pct($currentPending, $prevPending), 'format' => 'number'],
+            ['key' => 'cancelled', 'label' => 'Cancelled', 'value' => $currentCancelled, 'previous' => $prevCancelled, 'change' => $pct($currentCancelled, $prevCancelled), 'format' => 'number', 'invert' => true],
+            ['key' => 'conversion', 'label' => 'Completion rate', 'value' => $currentCount > 0 ? round(($currentCompleted / $currentCount) * 100, 1) : 0, 'previous' => $prevCount > 0 ? round(($prevCompleted / $prevCount) * 100, 1) : 0, 'change' => $pct($currentCount > 0 ? ($currentCompleted / $currentCount) * 100 : 0, $prevCount > 0 ? ($prevCompleted / $prevCount) * 100 : 0), 'format' => 'percent'],
+            ['key' => 'destinations', 'label' => 'Active destinations', 'value' => $activeDestinations, 'previous' => $activeDestinations, 'change' => 0.0, 'format' => 'number'],
+            ['key' => 'messages', 'label' => 'Unread messages', 'value' => $unreadMessages, 'previous' => $unreadMessages, 'change' => 0.0, 'format' => 'number'],
+        ];
+
+        $trendLabels = [];
+        $trendCounts = [];
+        $trendRevenue = [];
+        $groupByMonth = $days > 90;
+        $cursor = $dateFrom->copy();
+        while ($cursor->lte($dateTo)) {
+            if ($groupByMonth) {
+                $bucketStart = $cursor->copy()->startOfMonth();
+                $bucketEnd = $cursor->copy()->endOfMonth()->min($dateTo);
+                $key = $bucketStart->format('Y-m');
+                $trendLabels[] = $bucketStart->format('M Y');
+                $bucketBookings = $bookings->filter(function ($b) use ($bucketStart, $bucketEnd) {
+                    return $b->created_at && $b->created_at->between($bucketStart, $bucketEnd);
+                });
+                $trendCounts[] = $bucketBookings->count();
+                $trendRevenue[] = $sumRevenueUsd($bucketBookings);
+                $cursor = $bucketStart->copy()->addMonth()->startOfMonth();
+            } else {
+                $key = $cursor->format('Y-m-d');
+                $trendLabels[] = $cursor->format($days > 14 ? 'M j' : 'D');
+                $bucketBookings = $bookings->filter(fn($b) => $b->created_at && $b->created_at->isSameDay($cursor));
+                $trendCounts[] = $bucketBookings->count();
+                $trendRevenue[] = $sumRevenueUsd($bucketBookings);
+                $cursor->addDay();
+            }
+        }
+
+        $statusCounts = [
+            'Pending' => $bookings->where('status', 'Pending')->count(),
+            'Confirmed' => $bookings->where('status', 'Confirmed')->count(),
+            'Completed' => $bookings->where('status', 'Completed')->count(),
+            'Cancelled' => $bookings->where('status', 'Cancelled')->count(),
+        ];
+
+        $categoryLabels = SafariContent::categories();
+        $categoryLabels['other'] = 'Uncategorized';
+        $categoryCounts = array_fill_keys(array_keys($categoryLabels), 0);
+        foreach ($bookings as $b) {
+            $key = $this->normalizeBookingCategory($b->destination?->category ?? '');
+            if (!isset($categoryCounts[$key])) $key = 'other';
+            $categoryCounts[$key]++;
+        }
+
+        $paymentStatusCounts = [
+            'completed' => Payment::whereBetween('created_at', [$dateFrom, $dateTo])->where('status', Payment::STATUS_COMPLETED)->count(),
+            'pending' => Payment::whereBetween('created_at', [$dateFrom, $dateTo])->whereIn('status', [Payment::STATUS_PENDING, Payment::STATUS_PROCESSING])->count(),
+            'failed' => Payment::whereBetween('created_at', [$dateFrom, $dateTo])->where('status', Payment::STATUS_FAILED)->count(),
+            'cancelled' => Payment::whereBetween('created_at', [$dateFrom, $dateTo])->whereIn('status', [Payment::STATUS_CANCELLED, Payment::STATUS_EXPIRED, Payment::STATUS_REFUNDED])->count(),
+        ];
+
+        $detailRows = [];
+        foreach ($categoryLabels as $key => $catLabel) {
+            $catBookings = $bookings->filter(fn($b) => $this->normalizeBookingCategory($b->destination?->category ?? '') === $key);
+            $prevCatBookings = $prevBookings->filter(fn($b) => $this->normalizeBookingCategory($b->destination?->category ?? '') === $key);
+            $total = $catBookings->count();
+            $completed = $catBookings->whereIn('status', ['Confirmed', 'Completed'])->count();
+            $pending = $catBookings->where('status', 'Pending')->count();
+            $failed = $catBookings->where('status', 'Cancelled')->count();
+            $detailRows[] = [
+                'category' => $catLabel,
+                'total' => $total,
+                'completed' => $completed,
+                'pending' => $pending,
+                'cancelled' => $failed,
+                'share' => $currentCount > 0 ? round(($total / $currentCount) * 100, 1) : 0,
+                'growth' => $pct($total, $prevCatBookings->count()),
+            ];
+        }
+
+        $insights = [];
+        if ($currentCount > 0) {
+            $topStatus = collect($statusCounts)->sortDesc()->keys()->first();
+            $insights[] = "Most bookings in the selected period are {$topStatus}.";
+            $topCat = collect($categoryCounts)->sortDesc()->keys()->first();
+            $insights[] = "Top category: " . ($categoryLabels[$topCat] ?? $topCat) . ".";
+        } else {
+            $insights[] = 'No booking data for the selected filters and period.';
+        }
+        if ($prevCount > 0 || $currentCount > 0) {
+            $change = $pct($currentCount, $prevCount);
+            $dir = $change > 0 ? 'up' : ($change < 0 ? 'down' : 'flat');
+            $insights[] = "Bookings are {$dir} {$change}% vs previous period ({$prevCount} → {$currentCount}).";
+        }
+
+        return response()->json([
+            'filters' => [
+                'preset' => $preset,
+                'date_from' => $dateFrom->toDateString(),
+                'date_to' => $dateTo->toDateString(),
+                'label' => $label,
+                'previous_label' => $prevLabel,
+                'category' => $categoryFilter,
+                'status' => $statusFilter,
+            ],
+            'kpis' => $kpis,
+            'trend' => [
+                'labels' => $trendLabels,
+                'bookings' => $trendCounts,
+                'revenue' => $trendRevenue,
+            ],
+            'statusDistribution' => $statusCounts,
+            'categoryDistribution' => [
+                'labels' => array_values($categoryLabels),
+                'values' => array_values($categoryCounts),
+                'colors' => array_values(array_map(fn($k) => self::CATEGORY_COLORS[$k] ?? '#9A8A77', array_keys($categoryLabels))),
+            ],
+            'paymentStatusDistribution' => $paymentStatusCounts,
+            'detailRows' => $detailRows,
+            'insights' => $insights,
+            'totals' => [
+                'bookings' => $currentCount,
+                'revenue' => $currentRevenue,
+                'previous_bookings' => $prevCount,
+                'previous_revenue' => $prevRevenue,
+            ],
+        ]);
+    }
+
     public function bookings()
     {
         $bookings = Booking::latest()->paginate(10);
@@ -1309,10 +1565,14 @@ class AdminController extends Controller
     // Profile Management
     public function profile()
     {
-        $currentUser = AdminUser::find(session('admin_user_id'));
+        $currentUser = AdminUser::withCount(['loginLogs', 'activityLogs'])->find(session('admin_user_id'));
+        $recentLogins = $currentUser ? $currentUser->loginLogs()->latest()->take(8)->get() : collect();
+        $recentActivity = $currentUser ? $currentUser->activityLogs()->latest()->take(8)->get() : collect();
 
         return view('admin.profile', [
             'currentUser' => $currentUser,
+            'recentLogins' => $recentLogins,
+            'recentActivity' => $recentActivity,
             'destCount' => Destination::count(),
             'reviewCount' => Review::where('status', 'Pending')->count(),
             'bookingCount' => Booking::where('status', 'Pending')->count(),

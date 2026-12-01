@@ -240,6 +240,7 @@ Route::prefix('live')->name('admin.')->group(function () {
 // Protected Admin Routes
 Route::prefix('live')->name('admin.')->middleware(AdminAuth::class)->group(function () {
     Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
+    Route::get('/analytics', [AdminController::class, 'dashboardAnalytics'])->name('dashboard.analytics');
 
     // Bookings
     Route::get('/bookings', [AdminController::class, 'bookings'])->name('bookings');
