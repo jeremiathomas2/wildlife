@@ -151,6 +151,8 @@ Route::get('/reviews', function () {
     return view('pages.reviews', compact('testimonials', 'contents'));
 })->name('reviews');
 
+Route::redirect('/review', '/reviews');
+
 Route::get('/gallery', function () {
     $gallery = Gallery::all() ?? [];
     $galleryData = collect($gallery)->map(function ($item) {

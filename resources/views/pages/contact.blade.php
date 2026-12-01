@@ -155,4 +155,16 @@
   </div>
 </section>
 
+<!-- MAP -->
+<section class="page-section" style="padding-top:0;">
+  <div class="container">
+    <div class="detail-card">
+      <h2><span class="mm">02</span>Find our location</h2>
+      <div style="margin-top:24px;border-radius:12px;overflow:hidden;">
+        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3983.014414845954!2d37.33416977475124!3d-3.3465856413486543!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x1839d94b416f4869%3A0x2539d5963968eab1!2sTanzania%20Daily%20Tours%20%26%20Safari!5e0!3m2!1sen!2stz!4v1796154141161!5m2!1sen!2stz" width="100%" height="450" style="border:0;display:block;" allowfullscreen="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      </div>
+    </div>
+  </div>
+</section>
+
 @endsection

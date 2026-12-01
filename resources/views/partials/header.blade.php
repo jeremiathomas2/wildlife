@@ -5,7 +5,7 @@
     $safariHref = $isHome ? '#tours' : route('safaris');
     $destHref = route('destinations');
     $aboutHref = $isHome ? '#about' : route('about');
-    $reviewsHref = $isHome ? '#reviews' : route('reviews');
+    $reviewsHref = route('reviews');
     $galleryHref = route('gallery');
     $guideHref = $isHome ? '#guide' : route('travel-guide');
     $travelers = ['2 Adults', '1 Adult', 'Family', 'Group (4+)'];

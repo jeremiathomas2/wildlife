@@ -70,9 +70,9 @@
 
   <div class="container hero-inner">
     <div class="hero-eyebrow">TANZANIA • EAST AFRICA</div>
-    <h1 id="heroTitle">DISCOVER<br /><em>TANZANIA.</em></h1>
-    <div class="hero-sub" id="heroSub">SAFARIS. ADVENTURES. MEMORIES THAT LAST.</div>
-    <p class="hero-copy" id="heroCopy">Experience Tanzania through unforgettable wildlife safaris, cultural adventures, mountain journeys and coastal escapes.</p>
+    <h1 id="heroTitle" style="font-size:clamp(2.3rem,5.3vw,4.5rem);line-height:1.1;max-width:900px;">Explore Tanzania With Trusted Local Experts<br /></h1>
+    <div class="hero-sub" id="heroSub">Trusted Local Experts . With Experiences</div>
+    <p class="hero-copy" id="heroCopy">Plan a private safari, Kilimanjaro climb, Zanzibar holiday or tailor-made Tanzania journey with professional local guides, reliable 4x4 vehicles and personal support from first inquiry to final departure.</p>
     <div class="hero-actions">
       <a href="#tours" class="btn btn-accent">EXPLORE TOURS</a>
       <button class="btn btn-outline" data-booking="true">PLAN YOUR SAFARI</button>
@@ -538,23 +538,6 @@
         </div>
       </article>
     </div>
-  </div>
-</section>
-
-<!-- REVIEWS -->
-<section class="reviews" id="reviews">
-  <div class="container">
-    <div class="section-head light reveal">
-      <div class="eyebrow eyebrow-light">TRAVELER STORIES</div>
-      <h2 class="display-lg light">WHAT OUR GUESTS SAY</h2>
-    </div>
-    <div class="reviews-slider" id="reviewsSlider"></div>
-    <div class="review-dots" id="revDots" role="tablist" aria-label="Reviews"></div>
-    <div class="review-nav">
-      <button id="revPrev" aria-label="Previous review"><i class="fas fa-chevron-left"></i></button>
-      <button id="revNext" aria-label="Next review"><i class="fas fa-chevron-right"></i></button>
-    </div>
-    <p class="review-note" id="reviewsNote">Trusted by travelers worldwide.</p>
   </div>
 </section>
 
