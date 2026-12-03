@@ -1156,7 +1156,12 @@ h1,h2,h3,h4,h5{font-family:var(--font-display);font-weight:700;line-height:1.08;
 .book-float-btn{position:fixed;right:28px;bottom:96px;z-index:1400;display:inline-flex;align-items:center;gap:10px;background:var(--primary);color:var(--white);font-family:var(--font-body);font-size:.78rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:15px 24px;border-radius:999px;box-shadow:var(--shadow-lg);transition:transform .3s var(--t),background .3s}
 .book-float-btn:hover{background:var(--primary-dark);transform:translateY(-3px)}
 .book-float-btn i{color:var(--accent)}
-@media(max-width:767px){.book-float-btn{display:none}}
+@media(max-width:767px){
+  .book-float-btn{bottom:calc(var(--bar-h) + 18px);left:50%;right:auto;transform:translateX(-50%);padding:12px 22px;font-size:.66rem;letter-spacing:.1em}
+  .book-float-btn:hover{transform:translateX(-50%) translateY(-3px)}
+  /* Keep the footer legal links clear of the floating button */
+  body:has(.book-float-btn) .footer-bottom{padding-bottom:84px}
+}
 
 .related-list{display:flex;flex-direction:column;gap:14px}
 .related-row{display:flex;gap:14px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--white);transition:all .3s var(--t)}

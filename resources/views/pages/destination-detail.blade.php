@@ -527,6 +527,23 @@
                     document.body.style.overflow = '';
                 });
             }
+
+            // Desktop: as the footer approaches, park the CTA at the bottom of the tour content
+            // (instead of floating over the footer) so it stays easy to click.
+            var floatBtn = document.querySelector('.book-float-btn');
+            var siteFooter = document.querySelector('footer.footer');
+            function positionFloatBtn() {
+                if (!floatBtn || !siteFooter) return;
+                if (window.innerWidth <= 767) { floatBtn.style.bottom = ''; return; }
+                var minBottom = 96;   // matches the desktop CSS resting position
+                var gap = 28;         // clearance kept above the footer
+                var footerTop = siteFooter.getBoundingClientRect().top;
+                var target = window.innerHeight - footerTop + gap;
+                floatBtn.style.bottom = Math.max(minBottom, target) + 'px';
+            }
+            positionFloatBtn();
+            window.addEventListener('scroll', positionFloatBtn, { passive: true });
+            window.addEventListener('resize', positionFloatBtn);
         });
     </script>
     @else
