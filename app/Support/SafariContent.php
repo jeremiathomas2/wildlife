@@ -297,6 +297,132 @@ class SafariContent
         ];
     }
 
+    /**
+     * Editorial "Iconic Destinations" showcase for the home page.
+     *
+     * Static editorial content. Each entry carries the destination-detail slug it should
+     * link to; the view validates that slug against the published destinations and falls
+     * back to the /destinations listing when no dedicated page exists yet.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public static function showcaseDestinations(): array
+    {
+        return [
+            [
+                'title' => 'Serengeti National Park',
+                'eyebrow' => 'WORLD-FAMOUS SAFARI DESTINATION',
+                'heading' => 'SERENGETI – WHERE THE WILD ROAMS FREE',
+                'body' => [
+                    'Discover the extraordinary wilderness of Serengeti National Park, one of Africa\'s most celebrated wildlife destinations. Stretching across vast golden plains, the Serengeti is home to an incredible diversity of wildlife, including lions, elephants, leopards, cheetahs, giraffes, and countless other species.',
+                    'Experience the spectacular Great Wildebeest Migration, one of nature\'s most remarkable wildlife events, as millions of wildebeest and zebras move across the ecosystem in search of fresh grazing lands. From thrilling game drives to unforgettable sunrise moments over the savannah, every journey through the Serengeti reveals the untamed beauty of Africa.',
+                ],
+                'highlights' => ['Great Wildebeest Migration', 'Big Five', 'endless savannah plains', 'exceptional game drives', 'luxury safari lodges'],
+                'image' => 'safariSerengeti',
+                'imageAlt' => 'Lions on the golden plains of Serengeti National Park',
+                'slug' => 'serengeti-safari',
+            ],
+            [
+                'title' => 'Ngorongoro Conservation Area',
+                'eyebrow' => 'UNESCO WORLD HERITAGE SITE',
+                'heading' => 'NGORONGORO – AFRICA\'S NATURAL WONDER',
+                'body' => [
+                    'Descend into the magnificent Ngorongoro Crater, one of the world\'s most extraordinary natural landscapes. Formed by an ancient volcanic eruption and collapse, this remarkable caldera shelters a rich concentration of wildlife within its spectacular walls.',
+                    'Explore its diverse habitats, from open grasslands and seasonal lakes to acacia woodlands, where elephants, buffaloes, zebras, wildebeest, flamingos, and lions thrive. Ngorongoro is also one of Tanzania\'s most important places to encounter the endangered black rhinoceros.',
+                    'With breathtaking scenery and remarkable wildlife encounters, Ngorongoro offers an unforgettable safari experience in a truly unique natural setting.',
+                ],
+                'highlights' => ['UNESCO World Heritage Site', 'Big Five wildlife', 'Ngorongoro Crater', 'black rhinos', 'breathtaking landscapes'],
+                'image' => 'safariNgorongoro',
+                'imageAlt' => 'The Ngorongoro Crater caldera viewed from the rim',
+                'slug' => 'ngorongoro-crater',
+            ],
+            [
+                'title' => 'Tarangire National Park',
+                'eyebrow' => 'ELEPHANT PARADISE',
+                'heading' => 'TARANGIRE – THE LAND OF GIANTS',
+                'body' => [
+                    'Experience the distinctive beauty of Tarangire National Park, a spectacular wilderness renowned for its enormous elephant herds and ancient baobab trees. Its sweeping landscapes, seasonal wetlands, and open savannah create a remarkable setting for wildlife exploration.',
+                    'During the dry season, the Tarangire River becomes a vital water source, attracting large concentrations of elephants and other wildlife. Visitors can encounter lions, giraffes, zebras, buffaloes, and a remarkable variety of birdlife.',
+                    'Away from the busiest safari routes, Tarangire offers a rewarding combination of dramatic scenery, rich biodiversity, and intimate wildlife encounters.',
+                ],
+                'highlights' => ['Large elephant herds', 'ancient baobab trees', 'Tarangire River', 'diverse birdlife', 'seasonal wildlife concentrations'],
+                'image' => 'galleryWildlife2',
+                'imageAlt' => 'Elephant herd among ancient baobab trees in Tarangire National Park',
+                'slug' => null,
+            ],
+            [
+                'title' => 'Mount Kilimanjaro',
+                'eyebrow' => 'AFRICA\'S HIGHEST PEAK',
+                'heading' => 'KILIMANJARO – CONQUER THE ROOF OF AFRICA',
+                'body' => [
+                    'Stand before the majestic Mount Kilimanjaro, Africa\'s highest mountain, rising approximately 5,895 metres above sea level. Its snow-capped summit, dramatic volcanic landscapes, and changing ecological zones make it one of the world\'s most iconic mountain destinations.',
+                    'Embark on an unforgettable trekking adventure through lush rainforests, open moorlands, alpine deserts, and spectacular high-altitude terrain. With several established climbing routes, including Machame, Marangu, Lemosho, and Rongai, climbers can choose an experience that matches their adventure preferences.',
+                    'Reaching Uhuru Peak is more than a mountain achievement; it is a journey through some of Africa\'s most extraordinary natural environments.',
+                ],
+                'highlights' => ['5,895-metre summit', 'Uhuru Peak', 'Machame Route', 'Lemosho Route', 'mountain trekking', 'spectacular landscapes'],
+                'image' => 'safariKilimanjaro',
+                'imageAlt' => 'Snow-capped summit of Mount Kilimanjaro, Africa\'s highest peak',
+                'slug' => 'kilimanjaro-day-hike',
+            ],
+            [
+                'title' => 'Arusha',
+                'eyebrow' => 'THE GATEWAY TO NORTHERN TANZANIA',
+                'heading' => 'ARUSHA – WHERE AFRICAN ADVENTURES BEGIN',
+                'body' => [
+                    'Discover Arusha, a vibrant city surrounded by spectacular natural landscapes and the dramatic presence of Mount Meru. Known as the gateway to Tanzania\'s renowned northern safari circuit, Arusha provides the perfect starting point for adventures to Serengeti, Ngorongoro, Tarangire, and Lake Manyara.',
+                    'Beyond its role as a safari hub, the city offers a rich cultural experience through local markets, traditional crafts, coffee plantations, and opportunities to discover the heritage of northern Tanzania.',
+                    'Whether beginning a wildlife safari, exploring nearby waterfalls, or experiencing local Tanzanian culture, Arusha provides an exciting introduction to the country\'s natural and cultural treasures.',
+                ],
+                'highlights' => ['Mount Meru', 'cultural experiences', 'coffee tours', 'local markets', 'safari gateway', 'nearby national parks'],
+                'image' => 'tourArusha',
+                'imageAlt' => 'Arusha — gateway city to the northern Tanzania safari circuit',
+                'slug' => 'arusha-national-park',
+            ],
+            [
+                'title' => 'Zanzibar Archipelago',
+                'eyebrow' => 'TROPICAL ISLAND ESCAPE',
+                'heading' => 'ZANZIBAR – WHERE PARADISE MEETS CULTURE',
+                'body' => [
+                    'Escape to the enchanting Zanzibar Archipelago, where turquoise Indian Ocean waters meet powder-white beaches and centuries of rich cultural heritage.',
+                    'Discover the historic streets of Stone Town, a UNESCO World Heritage Site, explore fragrant spice plantations, and experience the island\'s unique blend of African, Arab, Indian, and European influences.',
+                    'From relaxing on pristine beaches and sailing aboard traditional dhows to snorkelling among colourful coral reefs, Zanzibar offers an exceptional combination of relaxation, adventure, and cultural discovery.',
+                ],
+                'highlights' => ['White-sand beaches', 'Stone Town', 'spice tours', 'coral reefs', 'dhow cruises', 'Indian Ocean experiences'],
+                'image' => 'zanzibarBeach',
+                'imageAlt' => 'Turquoise waters and white-sand beach in the Zanzibar Archipelago',
+                'slug' => 'zanzibar-day-trip',
+            ],
+            [
+                'title' => 'Lake Manyara National Park',
+                'eyebrow' => 'WILDLIFE & SCENIC BEAUTY',
+                'heading' => 'LAKE MANYARA – A WORLD OF NATURAL CONTRASTS',
+                'body' => [
+                    'Explore the remarkable diversity of Lake Manyara National Park, where lush groundwater forests, open grasslands, dramatic escarpments, and the shimmering waters of the alkaline lake create a spectacular natural environment.',
+                    'The park is particularly famous for its tree-climbing lions, large elephant populations, colourful birdlife, and seasonal flamingo gatherings. Its varied ecosystems support an impressive range of wildlife within a relatively compact area.',
+                    'Whether discovering its forest trails, observing birds along the lake shores, or enjoying scenic game drives beneath the Great Rift Valley escarpment, Lake Manyara offers a beautiful and diverse safari experience.',
+                ],
+                'highlights' => ['Tree-climbing lions', 'flamingos', 'elephants', 'Great Rift Valley escarpment', 'diverse birdlife'],
+                'image' => 'aboutHero',
+                'imageAlt' => 'Lake Manyara shoreline beneath the Great Rift Valley escarpment',
+                'slug' => null,
+            ],
+            [
+                'title' => 'Nyerere National Park',
+                'eyebrow' => 'AFRICA\'S UNTAMED WILDERNESS',
+                'heading' => 'NYERERE – DISCOVER THE WILD BEYOND THE ORDINARY',
+                'body' => [
+                    'Venture into the expansive wilderness of Nyerere National Park, one of Africa\'s largest protected wildlife areas. Its vast landscapes of open woodlands, grasslands, river systems, and wetlands offer an extraordinary setting for an authentic African safari.',
+                    'The spectacular Rufiji River forms the heart of this ecosystem, attracting elephants, hippos, crocodiles, buffaloes, and a remarkable variety of bird species. Unlike traditional game-drive destinations, Nyerere also offers opportunities for boat safaris and guided walking experiences in designated areas.',
+                    'For travellers seeking space, tranquillity, and a more remote wilderness experience, Nyerere delivers a different perspective on Tanzania\'s extraordinary natural heritage.',
+                ],
+                'highlights' => ['Rufiji River', 'boat safaris', 'elephants', 'hippos', 'crocodiles', 'walking safaris in designated areas', 'remote wilderness'],
+                'image' => 'galleryLandscape2',
+                'imageAlt' => 'Remote river and woodland wilderness of Nyerere National Park',
+                'slug' => null,
+            ],
+        ];
+    }
+
     /** Fallback currency table used if the live endpoint is unreachable. */
     public static function fallbackCurrencies(): array
     {

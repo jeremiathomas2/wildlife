@@ -19,7 +19,17 @@
       </div>
       <div class="form-group">
         <label for="bPhone">Phone / WhatsApp *</label>
-        <input type="tel" id="bPhone" required autocomplete="tel" />
+        <div class="phone-row">
+          <div class="phone-cc">
+            <span id="booking-flag" class="text-2xl">🇹🇿</span>
+            <select id="booking-cc" name="phone_country_code">
+              @foreach(\App\Helpers\CountryHelper::getCountries() as $country)
+                <option value="{{ $country['code'] }}" data-flag="{{ $country['flag'] }}" {{ $country['code'] === '+255' ? 'selected' : '' }}>{{ $country['name'] }} ({{ $country['code'] }})</option>
+              @endforeach
+            </select>
+          </div>
+          <input type="tel" id="bPhone" required autocomplete="tel" placeholder="712 345 678" />
+        </div>
         <div class="err" id="ePhone">Please enter a phone number where we can reach you.</div>
       </div>
       <div class="form-group">

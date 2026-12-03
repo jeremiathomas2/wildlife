@@ -37,7 +37,7 @@
 
 <!-- PAGE HERO -->
 <section class="page-hero">
-  <img class="hero-bg" src="https://res.cloudinary.com/aenplcpl/image/upload/f_auto,q_auto,w_1920/v1782890320/about-hero_dbeshf.jpg" alt="About Tanzania Daily Tours & Safari" />
+  <div class="hero-bg" style="background-image:url('https://res.cloudinary.com/aenplcpl/image/upload/f_auto,q_auto,w_1920/v1782890320/about-hero_dbeshf.jpg')" role="img" aria-label="About Tanzania Daily Tours & Safari"></div>
   <div class="container">
     <nav class="breadcrumb" aria-label="Breadcrumb">
       <a href="{{ route('home') }}">Home</a>

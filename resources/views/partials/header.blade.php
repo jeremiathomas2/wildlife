@@ -1,13 +1,13 @@
 @php
     $isHome = Route::currentRouteName() === 'home';
     $homeHref = $isHome ? '#hero' : route('home');
-    $toursHref = $isHome ? '#tours' : route('tours.index');
-    $safariHref = $isHome ? '#tours' : route('safaris');
+    $toursHref = route('tours.index');
+    $safariHref = route('safaris');
     $destHref = route('destinations');
-    $aboutHref = $isHome ? '#about' : route('about');
+    $aboutHref = route('about');
     $reviewsHref = route('reviews');
     $galleryHref = route('gallery');
-    $guideHref = $isHome ? '#guide' : route('travel-guide');
+    $guideHref = route('travel-guide');
     $travelers = ['2 Adults', '1 Adult', 'Family', 'Group (4+)'];
     $brand = \App\Support\SafariContent::site();
     $logoWhite = (isset($contents) && !empty($contents['logo_white']->value ?? null)) ? $contents['logo_white']->value : $brand['logos']['white'];
@@ -24,7 +24,7 @@
       <ul class="nav-links">
         <li><a href="{{ $homeHref }}" class="{{ $isHome ? 'active' : '' }}">HOME</a></li>
         <li>
-          <a href="{{ $toursHref }}" {{ $isHome ? 'data-spy="tours"' : '' }} aria-haspopup="true">TOURS <i class="fas fa-chevron-down"></i></a>
+          <a href="{{ $toursHref }}" aria-haspopup="true">TOURS <i class="fas fa-chevron-down"></i></a>
           <div class="mega-menu">
             <div class="mega-list">
               <h5>Tour Categories</h5>
@@ -45,7 +45,7 @@
           </div>
         </li>
         <li>
-          <a href="{{ $safariHref }}" {{ $isHome ? 'data-spy="tours"' : '' }} aria-haspopup="true">SAFARIS <i class="fas fa-chevron-down"></i></a>
+          <a href="{{ $safariHref }}" aria-haspopup="true">SAFARIS <i class="fas fa-chevron-down"></i></a>
           <div class="mega-menu">
             <div class="mega-list">
               <h5>Safari Styles</h5>
@@ -68,11 +68,11 @@
         <li>
           <a href="{{ $destHref }}">DESTINATIONS</a>
         </li>
-        <li><a href="{{ $aboutHref }}" {{ $isHome ? 'data-spy="about"' : '' }}>ABOUT</a></li>
+        <li><a href="{{ $aboutHref }}">ABOUT</a></li>
         <li><a href="{{ $reviewsHref }}" {{ $isHome ? 'data-spy="reviews"' : '' }}>REVIEWS</a></li>
         <li><a href="{{ $galleryHref }}">GALLERY</a></li>
         <li><a href="{{ route('contact') }}">CONTACT</a></li>
-        <li><a href="{{ $guideHref }}" {{ $isHome ? 'data-spy="guide"' : '' }}>TRAVEL GUIDE</a></li>
+        <li><a href="{{ $guideHref }}">TRAVEL GUIDE</a></li>
       </ul>
     </nav>
 

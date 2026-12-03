@@ -25,7 +25,7 @@
 
 <!-- PAGE HERO -->
 <section class="page-hero">
-  <img class="hero-bg" src="{{ \App\Support\SafariContent::cld(\App\Support\SafariContent::F['clipC7'], 1920) }}" alt="Terms and conditions" />
+  <div class="hero-bg" style="background-image:url('{{ \App\Support\SafariContent::cld(\App\Support\SafariContent::F['clipC7'], 1920) }}')" role="img" aria-label="Terms and conditions"></div>
   <div class="container">
     <nav class="breadcrumb" aria-label="Breadcrumb">
       <a href="{{ route('home') }}">Home</a>

@@ -58,7 +58,7 @@
 
 <!-- PAGE HERO -->
 <section class="page-hero">
-  <img class="hero-bg" src="{{ \App\Support\SafariContent::cld(\App\Support\SafariContent::F['pxJairo'], 1920) }}" alt="Tanzania safari" />
+  <div class="hero-bg" style="background-image:url('{{ \App\Support\SafariContent::cld(\App\Support\SafariContent::F['pxJairo'], 1920) }}')" role="img" aria-label="Tanzania safari"></div>
   <div class="container">
     <nav class="breadcrumb" aria-label="Breadcrumb">
       <a href="{{ route('home') }}">Home</a>

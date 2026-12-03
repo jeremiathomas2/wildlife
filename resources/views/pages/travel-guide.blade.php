@@ -25,7 +25,7 @@
 
 <!-- PAGE HERO -->
 <section class="page-hero">
-  <img class="hero-bg" src="{{ \App\Support\SafariContent::cld(\App\Support\SafariContent::F['pxStudio'], 1920) }}" alt="Tanzania travel guide" />
+  <div class="hero-bg" style="background-image:url('{{ \App\Support\SafariContent::cld(\App\Support\SafariContent::F['pxStudio'], 1920) }}')" role="img" aria-label="Tanzania travel guide"></div>
   <div class="container">
     <nav class="breadcrumb" aria-label="Breadcrumb">
       <a href="{{ route('home') }}">Home</a>
@@ -38,12 +38,12 @@
 </section>
 
 <!-- GUIDE OVERVIEW CARDS -->
-<section class="guide page-section">
+<section class="guide page-section" id="guide">
   <div class="container">
     <div class="section-head reveal">
       <div class="eyebrow">PLAN YOUR JOURNEY</div>
       <h2 class="display-lg">TRAVEL GUIDE</h2>
-      <p>Jump to the topic you need, or read straight through — we've covered the essentials.</p>
+      <p>Everything you need to know before you travel to Tanzania.</p>
     </div>
     <div class="guide-grid">
       <article class="guide-card reveal">
@@ -52,7 +52,7 @@
           <div class="guide-cat">Planning</div>
           <h4>Best Time to Visit Tanzania</h4>
           <p>Understand the dry and green seasons, the Great Migration timing and the best months for each park.</p>
-          <div class="guide-foot"><a href="#guide-best-time">Read <i class="fas fa-arrow-right"></i></a></div>
+          <div class="guide-foot"><span>12 Jan 2026</span><a href="#guide-best-time">Read <i class="fas fa-arrow-right"></i></a></div>
         </div>
       </article>
       <article class="guide-card reveal">
@@ -61,7 +61,7 @@
           <div class="guide-cat">Tips</div>
           <h4>What to Pack for a Safari</h4>
           <p>Neutral layers, binoculars, a good camera, and the small essentials that make a big difference.</p>
-          <div class="guide-foot"><a href="#guide-packing">Read <i class="fas fa-arrow-right"></i></a></div>
+          <div class="guide-foot"><span>08 Jan 2026</span><a href="#guide-packing">Read <i class="fas fa-arrow-right"></i></a></div>
         </div>
       </article>
       <article class="guide-card reveal">
@@ -70,34 +70,34 @@
           <div class="guide-cat">Budget</div>
           <h4>Tanzania Safari Cost Guide</h4>
           <p>What affects safari pricing, how to compare quotes, and where you can save without missing out.</p>
-          <div class="guide-foot"><a href="#guide-costs">Read <i class="fas fa-arrow-right"></i></a></div>
+          <div class="guide-foot"><span>04 Jan 2026</span><a href="#guide-costs">Read <i class="fas fa-arrow-right"></i></a></div>
         </div>
       </article>
       <article class="guide-card reveal">
         <div class="guide-img"><img src="{{ \App\Support\SafariContent::cld(\App\Support\SafariContent::F['galleryWildlife2'], 600) }}" alt="Serengeti travel guide" loading="lazy" /></div>
         <div class="guide-body">
-          <div class="guide-cat">Entry</div>
-          <h4>Visa, Entry & Health</h4>
-          <p>Visa on arrival for most nationalities, entry requirements, and the vaccines and meds to organise in advance.</p>
-          <div class="guide-foot"><a href="#guide-entry">Read <i class="fas fa-arrow-right"></i></a></div>
+          <div class="guide-cat">Destinations</div>
+          <h4>Serengeti Travel Guide</h4>
+          <p>Regions, seasons and where to stay for the best wildlife viewing across the Serengeti.</p>
+          <div class="guide-foot"><span>28 Dec 2025</span><a href="#guide-entry">Read <i class="fas fa-arrow-right"></i></a></div>
         </div>
       </article>
       <article class="guide-card reveal">
-        <div class="guide-img"><img src="{{ \App\Support\SafariContent::cld(\App\Support\SafariContent::F['galleryLandscape2'], 600) }}" alt="Safari safety tips" loading="lazy" /></div>
+        <div class="guide-img"><img src="{{ \App\Support\SafariContent::cld(\App\Support\SafariContent::F['galleryLandscape2'], 600) }}" alt="Ngorongoro travel guide" loading="lazy" /></div>
         <div class="guide-body">
-          <div class="guide-cat">Safety</div>
-          <h4>Safari Safety & Wildlife Etiquette</h4>
-          <p>Staying safe in the bush — vehicle rules, respecting wildlife, and staying healthy on the road.</p>
-          <div class="guide-foot"><a href="#guide-safety">Read <i class="fas fa-arrow-right"></i></a></div>
+          <div class="guide-cat">Destinations</div>
+          <h4>Ngorongoro Travel Guide</h4>
+          <p>Inside the crater — wildlife, best times, and how to combine it with Tarangire and the Serengeti.</p>
+          <div class="guide-foot"><span>20 Dec 2025</span><a href="#guide-safety">Read <i class="fas fa-arrow-right"></i></a></div>
         </div>
       </article>
       <article class="guide-card reveal">
         <div class="guide-img"><img src="{{ \App\Support\SafariContent::cld(\App\Support\SafariContent::F['safariKilimanjaro'], 600) }}" alt="Kilimanjaro preparation" loading="lazy" /></div>
         <div class="guide-body">
           <div class="guide-cat">Adventure</div>
-          <h4>Kilimanjaro Preparation</h4>
+          <h4>Kilimanjaro Preparation Guide</h4>
           <p>Routes, training, gear and acclimatisation — how to give yourself the best summit chance.</p>
-          <div class="guide-foot"><a href="#guide-kilimanjaro">Read <i class="fas fa-arrow-right"></i></a></div>
+          <div class="guide-foot"><span>15 Dec 2025</span><a href="#guide-kilimanjaro">Read <i class="fas fa-arrow-right"></i></a></div>
         </div>
       </article>
     </div>
@@ -182,6 +182,58 @@
         <button class="btn btn-accent" data-custom="true">BUILD MY SAFARI</button>
         <a href="{{ route('contact') }}" class="btn btn-outline">TALK TO AN EXPERT</a>
       </div>
+    </div>
+  </div>
+</section>
+
+<!-- BOOKING CTA -->
+<section class="booking-cta" id="contact">
+  <div class="container">
+    <div class="reveal-scale">
+      <h2>READY FOR TANZANIA?</h2>
+      <p>From a single unforgettable day to a once-in-a-lifetime safari, your journey starts here.</p>
+      <div class="booking-actions">
+        <button class="btn btn-primary" data-booking="true">BOOK A TRIP</button>
+        <a href="mailto:info@tanzaniadailytoursandsafari.com" class="btn btn-outline-dark">CONTACT US</a>
+        <a href="https://wa.me/255623975934" target="_blank" rel="noopener" class="btn btn-outline-dark"><i class="fab fa-whatsapp"></i> WHATSAPP US</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TRUST / PARTNERS -->
+<section class="trust-strip" aria-label="Certifications and partners" style="--trust-bg:url('{{ \App\Support\SafariContent::cld(\App\Support\SafariContent::F['pxKeegan'], 1600) }}')">
+  <div class="container">
+    <div class="trust-grid">
+      <div class="trust-note">
+        <em>BACKED BY REAL ADVENTURES</em>
+        Rated by travelers and committed to responsible tourism.
+      </div>
+      <div class="trust-certs">
+        <a href="https://www.tripadvisor.com/Attraction_Review-g317084-d34526433-Reviews-Tanzania_Daily_Tours_and_Safari-Moshi_Kilimanjaro_Region.html" target="_blank" rel="noopener noreferrer" aria-label="Rated on TripAdvisor">
+          <img class="tripadvisor" src="{{ \App\Support\SafariContent::cld(\App\Support\SafariContent::F['tripadvisor'], 100) }}" alt="TripAdvisor" loading="lazy" />
+          <span>Rated on TripAdvisor</span>
+        </a>
+        <a href="#" aria-label="Sustainable Association Partners">
+          <img class="partner" src="{{ \App\Support\SafariContent::cld(\App\Support\SafariContent::F['sustainable'], 640) }}" alt="Sustainable Association Partners" loading="lazy" />
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- NEWSLETTER -->
+<section class="newsletter">
+  <div class="container">
+    <div class="reveal">
+      <h2>TANZANIA TRAVEL STORIES,<br />STRAIGHT TO YOUR INBOX.</h2>
+      <p>Safari inspiration, travel tips and seasonal offers — a few times a year, never spam.</p>
+      <form class="newsletter-form" id="newsletterForm" novalidate>
+        <label for="nlEmail" class="sr-only">Email address</label>
+        <input type="email" id="nlEmail" placeholder="Your email address" required />
+        <button type="submit" class="btn btn-primary">SUBSCRIBE</button>
+      </form>
+      <p class="privacy-note">We respect your privacy. Unsubscribe at any time.</p>
     </div>
   </div>
 </section>

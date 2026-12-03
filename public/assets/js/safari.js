@@ -193,8 +193,8 @@
   function renderHero() {
     var wrap = $('#heroSlides'); if (!wrap) return;
     wrap.innerHTML = HERO.map(function (h, i) {
-      return '<div class="hero-slide' + (i === 0 ? ' active' : '') + '" data-slide="' + i + '">' +
-        '<img src="' + h.img + '" alt="' + esc(h.alt) + '"' + (h.priority ? ' fetchpriority="high"' : ' loading="lazy"') + ' />' +
+      return '<div class="hero-slide' + (i === 0 ? ' active' : '') + '" data-slide="' + i + '" role="img" aria-label="' + esc(h.alt) + '"' +
+        ' style="background-image:url(&quot;' + h.img + '&quot;)">' +
         '<div class="hero-overlay"></div><div class="hero-fade"></div></div>';
     }).join('');
   }
@@ -451,6 +451,15 @@
   }
   function clearBookingStatus() { setBookingStatus(''); }
 
+  // Combined phone value: dial code (from the country-code dropdown) + local number
+  function bookingPhoneValue(localEl) {
+    var local = (localEl ? localEl.value : '').trim();
+    if (!local) return '';
+    if (local.charAt(0) === '+') return local;
+    var cc = $('#booking-cc');
+    return (cc ? cc.value + ' ' + local : local).trim();
+  }
+
   function submitBooking(e) {
     if (e) e.preventDefault();
     var ok = true;
@@ -474,7 +483,7 @@
       children: parseCount($('#bChildren').value),
       currency: state.currency,
       country_code: $('#bCountry').value || 'TZ',
-      phone_number: phoneEl.value.trim()
+      phone_number: bookingPhoneValue(phoneEl)
     };
 
     var btn = e ? e.target.querySelector('button[type=submit]') : $('.form-actions button[type=submit]');
@@ -1030,6 +1039,19 @@
         return '<option value="' + c[0] + '"' + (c[0] === 'TZ' ? ' selected' : '') + '>' + esc(c[1]) + '</option>';
       }).join('');
     }
+    // Phone country-code dropdown (booking modal): sync the flag with the selected code
+    var bookingCC = $('#booking-cc'), bookingFlag = $('#booking-flag');
+    function syncBookingFlag() {
+      if (!bookingCC || !bookingFlag) return;
+      var opt = bookingCC.options[bookingCC.selectedIndex];
+      bookingFlag.textContent = (opt && opt.getAttribute('data-flag')) || '🌐';
+    }
+    if (bookingCC) {
+      bookingCC.addEventListener('change', syncBookingFlag);
+      if (bookingForm) bookingForm.addEventListener('reset', function () { setTimeout(syncBookingFlag, 0); });
+      syncBookingFlag();
+    }
+
     var bDate = $('#bDate');
     if (bDate) bDate.min = new Date().toISOString().slice(0, 10);
 

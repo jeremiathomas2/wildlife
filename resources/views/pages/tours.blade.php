@@ -24,7 +24,7 @@
 
 <!-- PAGE HERO -->
 <section class="page-hero">
-  <img class="hero-bg" src="{{ $heroImage }}" alt="{{ $pageTitle }}" />
+  <div class="hero-bg" style="background-image:url('{{ $heroImage }}')" role="img" aria-label="{{ $pageTitle }}"></div>
   <div class="container">
     <nav class="breadcrumb" aria-label="Breadcrumb">
       <a href="{{ route('home') }}">Home</a>

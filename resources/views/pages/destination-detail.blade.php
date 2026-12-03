@@ -59,7 +59,7 @@
 
 <!-- PAGE HERO -->
 <section class="page-hero">
-  <img class="hero-bg" src="{{ $TImage }}" alt="{{ $TTitle }}" />
+  <div class="hero-bg" style="background-image:url('{{ $TImage }}')" role="img" aria-label="{{ $TTitle }}"></div>
   <div class="container">
     <nav class="breadcrumb" aria-label="Breadcrumb">
       <a href="{{ route('home') }}">Home</a>
@@ -85,7 +85,7 @@
 <!-- CONTENT -->
 <section class="page-section" style="background:#f8f4f0;">
   <div class="container">
-    <div class="page-detail-grid">
+    <div class="page-detail-grid{{ $hasBooking ? ' page-detail-grid--full' : '' }}">
       <!-- Main Content -->
       <div class="main-col">
 
@@ -178,7 +178,7 @@
           <div class="faq-list">
             @foreach($T['faqs'] as $i => $f)
               <div class="faq-item">
-                <div class="faq-q"><span class="faq-qmark" aria-hidden="true">Q</span><span>{{ $f['q'] }}</span></div>
+                <button type="button" class="faq-q" aria-expanded="false"><span class="faq-qmark" aria-hidden="true">Q</span><span>{{ $f['q'] }}</span></button>
                 <div class="faq-a"><span class="faq-amark" aria-hidden="true">A</span><p>{{ $f['a'] }}</p></div>
               </div>
             @endforeach
@@ -234,15 +234,20 @@
         @endif
       </div>
 
-      <!-- Sidebar - Booking Card -->
-      <aside class="book-sidebar">
+      @if($hasBooking)
         @if(session('success'))
           <div class="alert-box">{{ session('success') }}</div>
         @endif
+        <button type="button" class="book-float-btn" id="openBooking"><i class="fas fa-plane"></i> BOOK THIS TOUR</button>
 
-        @if($hasBooking)
-        <h3>Book This Tour</h3>
-        <form id="booking-form" method="POST" action="{{ route('bookings.store') }}">
+        <!-- BOOKING MODAL (opens on click, closes only via the close icon) -->
+        <div class="modal-overlay" id="tourBookingModal" role="dialog" aria-modal="true" aria-labelledby="tourBookingTitle">
+          <div class="modal-content form-modal">
+            <button class="modal-close" id="tourBookingClose" aria-label="Close booking form">&times;</button>
+            <div class="form-modal-head">
+              <h3 id="tourBookingTitle">Book This Tour - Secure Your Spot</h3>
+            </div>
+            <form id="booking-form" class="modal-form-body" method="POST" action="{{ route('bookings.store') }}">
           @csrf
           <input type="hidden" name="destination_id" value="{{ $tour->id }}">
           <input type="hidden" name="tour_name" value="{{ $TTitle }}">
@@ -306,7 +311,7 @@
           <div id="children-row" class="price-break" style="display:none;"><span>Children</span><span id="children-count">0</span></div>
           <div class="price-total"><span>Total</span><span id="total-price">${{ number_format($adultPrice, 2) }}</span></div>
 
-          <button type="submit" class="btn btn-primary" style="width:100%;margin-top:20px;">Book Now — Secure Your Spot</button>
+          <button type="submit" class="btn btn-primary" style="width:100%;margin-top:20px;">Book Now</button>
 
           <ul class="trust-list">
             <li><i class="fas fa-check-circle"></i> Instant confirmation</li>
@@ -338,8 +343,15 @@
           <div class="need-help">
             <a href="{{ route('contact') }}"><i class="fas fa-comments"></i> Need help? Contact us</a>
           </div>
-        </form>
+            </form>
+          </div>
+        </div>
         @else
+        <!-- Sidebar - Enquiry Card -->
+        <aside class="book-sidebar">
+        @if(session('success'))
+          <div class="alert-box">{{ session('success') }}</div>
+        @endif
         <h3>Enquire About This Tour</h3>
         <p class="enquire-note">This experience is arranged on request. Send us your details and we'll reply within 24 hours with a personalised itinerary and quote.</p>
         <form method="POST" action="{{ route('contact.submit') }}" novalidate>
@@ -377,8 +389,8 @@
             <li><i class="fas fa-star"></i> 4.8/5 customer rating</li>
           </ul>
         </form>
-        @endif
-      </aside>
+        </aside>
+      @endif
     </div>
   </div>
 </section>
@@ -492,6 +504,29 @@
                 const phoneLocal = document.getElementById('phone-local-input').value.trim();
                 document.getElementById('phone-number-hidden').value = countryCode + phoneLocal;
             });
+
+            // Booking modal: open on "BOOK THIS TOUR"; close only with the close icon (no outside click)
+            var openBookingBtn = document.getElementById('openBooking');
+            var bookingModalEl = document.getElementById('tourBookingModal');
+            var bookingCloseBtn = document.getElementById('tourBookingClose');
+            // Move the modal under <body> so the sticky sidebar's stacking context can't push it under the header
+            if (bookingModalEl && bookingModalEl.parentElement !== document.body) {
+                document.body.appendChild(bookingModalEl);
+            }
+            if (openBookingBtn && bookingModalEl) {
+                openBookingBtn.addEventListener('click', function() {
+                    bookingModalEl.classList.add('open');
+                    document.body.style.overflow = 'hidden';
+                    var firstField = bookingModalEl.querySelector('input:not([type=hidden]), select, textarea');
+                    if (firstField) setTimeout(function() { firstField.focus(); }, 60);
+                });
+            }
+            if (bookingCloseBtn && bookingModalEl) {
+                bookingCloseBtn.addEventListener('click', function() {
+                    bookingModalEl.classList.remove('open');
+                    document.body.style.overflow = '';
+                });
+            }
         });
     </script>
     @else
