@@ -15,6 +15,9 @@ class SafariContent
     /** Cloudinary base URL for this project. */
     public const CLD = 'https://res.cloudinary.com/aenplcpl/image/upload/';
 
+    /** Cloudinary base URL for videos. */
+    public const CLD_VIDEO = 'https://res.cloudinary.com/aenplcpl/video/upload/';
+
     /** Asset map — the project's own image public-ids on Cloudinary. */
     public const F = [
         'heroSerengeti' => 'v1782890323/safari-serengeti_agwjrp.jpg',
@@ -72,6 +75,7 @@ class SafariContent
         'shotK' => 'v1783503876/Screenshot_2026-07-08_024309_efeyyp.png',
         'clipBeach' => 'v1789558176/SaveClip.App_626263843_18095439202943497_8363208709431488138_n_pnxz7l.jpg',
         'pxNing' => 'v1789558530/pexels-alex-ning-523843601-33650622_p5eowd.jpg',
+        'customSafari' => 'v1790250486/Screenshot_2026-07-08_005716_y9cfnb.png',
 
         // === Zanzibar "From Savannah to Sea" section ===
         'zanzibarMain' => 'v1789558355/SaveClip.App_640867807_18104518957865922_2429330572681918097_n_mtjaak.webp',
@@ -121,7 +125,8 @@ class SafariContent
     public static function hero(): array
     {
         $slides = [
-            ['f' => self::F['shotF'], 'alt' => 'Lion in the Serengeti plains', 'title' => 'Explore Tanzania With Trusted Local Experts', 'sub' => 'Trusted Local Experts . With Experiences', 'copy' => 'Plan a private safari, Kilimanjaro climb, Zanzibar holiday or tailor-made Tanzania journey with professional local guides, reliable 4x4 vehicles and personal support from first inquiry to final departure.', 'priority' => true],
+            ['video' => 'v1795780023/Tanzania_Daily_Tours_Safari_13_cvrios.mp4', 'duration' => 8000, 'alt' => 'Tanzania Daily Tours & Safari highlights', 'title' => 'Explore Tanzania With Trusted Local Experts', 'sub' => 'Trusted Local Experts . With Experiences', 'copy' => 'Plan a private safari, Kilimanjaro climb, Zanzibar holiday or tailor-made Tanzania journey with professional local guides, reliable 4x4 vehicles and personal support from first inquiry to final departure.', 'priority' => true],
+            ['f' => self::F['shotF'], 'alt' => 'Lion in the Serengeti plains', 'title' => 'WITNESS<br><em>THE WILD.</em>', 'sub' => 'SERENGETI PLAINS', 'copy' => 'Come face to face with lions, elephants and the wild heart of Tanzania on guided game drives.', 'priority' => true],
             ['f' => self::F['heroNgorongoro'], 'alt' => 'Great Migration wildebeest crossing the savanna', 'title' => 'WITNESS<br><em>THE WILD.</em>', 'sub' => 'THE GREAT MIGRATION', 'copy' => 'Follow the thunder of a million hooves across the Serengeti — the greatest wildlife spectacle on Earth.', 'priority' => false],
             ['f' => self::F['heroKilimanjaro'], 'alt' => 'Mount Kilimanjaro snow cap', 'title' => 'CLIMB<br><em>HIGHER.</em>', 'sub' => 'MOUNT KILIMANJARO', 'copy' => 'Stand on the roof of Africa. From day hikes to full summit expeditions, we guide you every step.', 'priority' => false],
             ['f' => self::F['zanzibarBeach'], 'alt' => 'Zanzibar turquoise beach', 'title' => 'ESCAPE TO<br><em>ZANZIBAR.</em>', 'sub' => 'BEACH & CULTURE', 'copy' => 'Unwind on powder-white sands, explore Stone Town and sail into the sunset on a traditional dhow.', 'priority' => false],
@@ -133,8 +138,10 @@ class SafariContent
 
         return array_map(function ($s) {
             return [
-                'img' => self::cld($s['f'], 1920),
-                'srcset' => self::cld($s['f'], 960).' 960w,'.self::cld($s['f'], 1920).' 1920w',
+                'img' => isset($s['f']) ? self::cld($s['f'], 1920) : '',
+                'srcset' => isset($s['f']) ? self::cld($s['f'], 960).' 960w,'.self::cld($s['f'], 1920).' 1920w' : '',
+                'video' => isset($s['video']) ? self::CLD_VIDEO.$s['video'] : '',
+                'duration' => $s['duration'] ?? null,
                 'alt' => $s['alt'],
                 'title' => $s['title'],
                 'sub' => $s['sub'],
@@ -1005,7 +1012,7 @@ class SafariContent
             'duration' => 'Flexible',
             'durationDays' => 0,
             'price' => 0,
-            'image' => self::cld(self::F['safariMikumi'], 900),
+            'image' => self::cld(self::F['customSafari'], 900),
             'rating' => '5.0',
             'popularity' => 75,
             'db' => null,

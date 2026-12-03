@@ -193,7 +193,13 @@
   function renderHero() {
     var wrap = $('#heroSlides'); if (!wrap) return;
     wrap.innerHTML = HERO.map(function (h, i) {
-      return '<div class="hero-slide' + (i === 0 ? ' active' : '') + '" data-slide="' + i + '" role="img" aria-label="' + esc(h.alt) + '"' +
+      var active = i === 0 ? ' active' : '';
+      if (h.video) {
+        return '<div class="hero-slide hero-slide--video' + active + '" data-slide="' + i + '" aria-label="' + esc(h.alt) + '">' +
+          '<video class="hero-video" muted loop playsinline preload="metadata" src="' + h.video + '"></video>' +
+          '<div class="hero-overlay"></div><div class="hero-fade"></div></div>';
+      }
+      return '<div class="hero-slide' + active + '" data-slide="' + i + '" role="img" aria-label="' + esc(h.alt) + '"' +
         ' style="background-image:url(&quot;' + h.img + '&quot;)">' +
         '<div class="hero-overlay"></div><div class="hero-fade"></div></div>';
     }).join('');
@@ -205,6 +211,12 @@
     heroSlides[i].classList.add('active');
     heroDots[i].classList.add('active');
     heroDots[i].setAttribute('aria-selected', 'true');
+    // Video slides: play only while active, pause the rest.
+    heroSlides.forEach(function (s, idx) {
+      var v = s.querySelector('video'); if (!v) return;
+      if (idx === i) { v.muted = true; var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+      else { v.pause(); }
+    });
     $('#heroTitle').innerHTML = HERO[i].title;
     $('#heroSub').textContent = HERO[i].sub;
     $('#heroCopy').textContent = HERO[i].copy;
@@ -213,10 +225,12 @@
   }
   function heroNext() { goHero((heroIdx + 1) % heroSlides.length); }
   function heroPrev() { goHero((heroIdx - 1 + heroSlides.length) % heroSlides.length); }
-  function stopHero() { if (heroTimer) { clearInterval(heroTimer); heroTimer = null; } }
+  function stopHero() { if (heroTimer) { clearTimeout(heroTimer); heroTimer = null; } }
   function startHero() {
     stopHero();
-    heroTimer = setInterval(heroNext, 10000);
+    var cur = HERO[heroIdx] || {};
+    // Slides may set a custom dwell time (e.g. the video slide); default 10s.
+    heroTimer = setTimeout(function () { heroNext(); startHero(); }, cur.duration || 10000);
   }
   function initHero() {
     renderHero();
@@ -235,6 +249,8 @@
       heroEl.addEventListener('mouseleave', startHero);
       heroEl.addEventListener('touchstart', stopHero, { passive: true });
     }
+    // Kick off the first slide (plays its video if it has one) and start the timer.
+    goHero(0);
     startHero();
   }
 
