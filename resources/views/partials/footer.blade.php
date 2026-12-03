@@ -44,12 +44,9 @@
       <div>
         <h5>Popular Tours</h5>
         <ul>
-          <li><a href="{{ route('destination.detail', 'materuni-waterfall-coffee-tour') }}">Materuni Waterfall</a></li>
-          <li><a href="{{ route('destination.detail', 'chemka-hot-springs') }}">Chemka Hot Springs</a></li>
-          <li><a href="{{ route('destination.detail', 'kilimanjaro-day-hike') }}">Kilimanjaro Day Hike</a></li>
-          <li><a href="{{ route('destination.detail', 'ngorongoro-crater') }}">Ngorongoro Crater</a></li>
-          <li><a href="{{ route('destination.detail', 'serengeti-safari') }}">Serengeti Safari</a></li>
-          <li><a href="{{ route('destination.detail', 'zanzibar-day-trip') }}">Zanzibar Day Trip</a></li>
+          @foreach(\App\Models\Destination::where('status', 'Published')->orderBy('id')->take(6)->get() as $popTour)
+            <li><a href="{{ route('destination.detail', $popTour->slug) }}">{{ $popTour->name }}</a></li>
+          @endforeach
         </ul>
       </div>
       <div class="footer-contact">
