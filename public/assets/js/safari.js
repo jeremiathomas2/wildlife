@@ -1107,6 +1107,46 @@
     window.addEventListener('resize', requestUpdate);
   }
 
+  /* ============================== LEGAL TOC SCROLL-SPY ============================== */
+  /* Highlights the active section link in the "On this page" sidebar (Terms / Privacy). */
+  function initLegalToc() {
+    var tocs = $$('.legal-toc');
+    if (!tocs.length) return;
+
+    var groups = tocs.map(function (toc) {
+      var links = $$('a[href^="#"]', toc);
+      var entries = [];
+      links.forEach(function (link) {
+        var sec = document.getElementById(link.getAttribute('href').slice(1));
+        if (sec) entries.push({ link: link, sec: sec });
+      });
+      return { links: links, entries: entries };
+    }).filter(function (g) { return g.entries.length; });
+    if (!groups.length) return;
+
+    var ticking = false;
+    function sync() {
+      var anchor = window.innerHeight * 0.35;
+      groups.forEach(function (g) {
+        var current = g.entries[0];
+        g.entries.forEach(function (e) {
+          if (e.sec.getBoundingClientRect().top <= anchor) current = e;
+        });
+        g.links.forEach(function (l) { l.classList.remove('is-active'); });
+        current.link.classList.add('is-active');
+      });
+    }
+    function requestSync() {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(function () { sync(); ticking = false; });
+    }
+
+    sync();
+    window.addEventListener('scroll', requestSync, { passive: true });
+    window.addEventListener('resize', requestSync);
+  }
+
   /* ============================== INIT ============================== */
   function init() {
     bindMobileNav();
@@ -1119,6 +1159,7 @@
     renderTours();
     observeReveals();
     initPolicyTimeline();
+    initLegalToc();
     setTimeout(animateCounters, 400);
     loadRates();
     initBarHeight();
