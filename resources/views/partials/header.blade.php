@@ -8,6 +8,7 @@
     $reviewsHref = route('reviews');
     $galleryHref = route('gallery');
     $guideHref = route('travel-guide');
+    $articlesHref = route('articles.index');
     $travelers = ['2 Adults', '1 Adult', 'Family', 'Group (4+)'];
     $brand = \App\Support\SafariContent::site();
     $logoWhite = (isset($contents) && !empty($contents['logo_white']->value ?? null)) ? $contents['logo_white']->value : $brand['logos']['white'];
@@ -73,6 +74,7 @@
         <li><a href="{{ $galleryHref }}">GALLERY</a></li>
         <li><a href="{{ route('contact') }}">CONTACT</a></li>
         <li><a href="{{ $guideHref }}">TRAVEL GUIDE</a></li>
+        <li><a href="{{ $articlesHref }}">ARTICLES</a></li>
       </ul>
     </nav>
 
@@ -95,6 +97,7 @@
   <a href="{{ route('reviews') }}">REVIEWS</a>
   <a href="{{ route('gallery') }}">GALLERY</a>
   <a href="{{ route('travel-guide') }}">TRAVEL GUIDE</a>
+  <a href="{{ route('articles.index') }}">ARTICLES</a>
   <a href="{{ route('contact') }}">CONTACT</a>
   <button class="btn btn-accent" data-booking="true">BOOK A TRIP</button>
   <div class="mobile-contact">

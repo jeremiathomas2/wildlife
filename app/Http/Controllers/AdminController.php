@@ -5,8 +5,10 @@ namespace App\Http\Controllers;
 use App\Helpers\CurrencyHelper;
 use App\Models\AdminLoginLog;
 use App\Models\AdminUser;
+use App\Models\Article;
 use App\Models\Booking;
 use App\Models\Destination;
+use App\Models\HeroSlide;
 use App\Models\Gallery;
 use App\Models\Message;
 use App\Models\Payment;
@@ -1181,10 +1183,18 @@ class AdminController extends Controller
         return back()->with('success', 'Message deleted!');
     }
 
-    public function content()
+    public function content(Request $request)
     {
+        $section = (string) $request->query('section', 'pages');
+        if (! in_array($section, ['pages', 'hero', 'backgrounds', 'terms', 'cancellation', 'travel_guide', 'articles'], true)) {
+            $section = 'pages';
+        }
+
         return view('admin.content', $this->layoutData([
+            'section' => $section,
             'contents' => SiteContent::all(),
+            'heroSlides' => HeroSlide::ordered()->get(),
+            'articles' => Article::ordered()->get(),
             'contentGroups' => [
                 'general' => 'General information',
                 'home' => 'Home page',
@@ -1194,7 +1204,6 @@ class AdminController extends Controller
                 'destination' => 'Destination tour pages',
                 'gallery' => 'Gallery page',
                 'reviews' => 'Reviews page',
-                'terms' => 'Terms page',
             ],
         ]));
     }
@@ -1211,6 +1220,139 @@ class AdminController extends Controller
         }
 
         return back()->with('success', 'Content saved!');
+    }
+
+    // ── Hero slides (home carousel) ──
+
+    public function storeHeroSlide(Request $request)
+    {
+        $data = $this->heroSlideData($request);
+        $data['sort_order'] = (int) HeroSlide::max('sort_order') + 1;
+        HeroSlide::create($data);
+
+        return back()->with('success', 'Hero slide added!');
+    }
+
+    public function updateHeroSlide(Request $request, $id)
+    {
+        $slide = HeroSlide::findOrFail($id);
+        $slide->update($this->heroSlideData($request));
+
+        return back()->with('success', 'Hero slide updated!');
+    }
+
+    public function toggleHeroSlide($id)
+    {
+        $slide = HeroSlide::findOrFail($id);
+        $slide->status = $slide->status === 'published' ? 'draft' : 'published';
+        $slide->save();
+
+        return back()->with('success', 'Hero slide '.($slide->status === 'published' ? 'published' : 'unpublished').'!');
+    }
+
+    public function destroyHeroSlide($id)
+    {
+        HeroSlide::findOrFail($id)->delete();
+
+        return back()->with('success', 'Hero slide deleted!');
+    }
+
+    private function heroSlideData(Request $request): array
+    {
+        $data = $request->validate([
+            'title' => 'nullable|string|max:255',
+            'subtitle' => 'nullable|string|max:255',
+            'copy' => 'nullable|string',
+            'image' => 'nullable|string',
+            'video' => 'nullable|string',
+            'alt' => 'nullable|string|max:255',
+            'duration' => 'nullable|integer|min:1000|max:120000',
+            'status' => 'nullable|in:published,draft',
+            'sort_order' => 'nullable|integer|min:0',
+        ]);
+
+        $data['priority'] = $request->boolean('priority');
+        $data['status'] = in_array($request->input('status'), HeroSlide::STATUSES, true) ? $request->input('status') : 'published';
+        $data['duration'] = $data['duration'] ?? 10000;
+        if (isset($data['sort_order'])) {
+            $data['sort_order'] = (int) $data['sort_order'];
+        }
+
+        return $data;
+    }
+
+    // ── Articles (blog / guides) ──
+
+    public function storeArticle(Request $request)
+    {
+        $data = $this->articleData($request);
+        $data['slug'] = Article::uniqueSlug($data['title']);
+        if ($data['status'] === 'published' && empty($data['published_at'])) {
+            $data['published_at'] = now();
+        }
+        Article::create($data);
+
+        return back()->with('success', 'Article created!');
+    }
+
+    public function updateArticle(Request $request, $id)
+    {
+        $article = Article::findOrFail($id);
+        $data = $this->articleData($request);
+        if (empty($article->slug)) {
+            $data['slug'] = Article::uniqueSlug($data['title'], $article->id);
+        }
+        if ($data['status'] === 'published' && empty($article->published_at) && empty($data['published_at'])) {
+            $data['published_at'] = now();
+        }
+        $article->update($data);
+
+        return back()->with('success', 'Article updated!');
+    }
+
+    public function toggleArticle($id)
+    {
+        $article = Article::findOrFail($id);
+        if ($article->status === 'published') {
+            $article->status = 'draft';
+        } else {
+            $article->status = 'published';
+            if (empty($article->published_at)) {
+                $article->published_at = now();
+            }
+        }
+        $article->save();
+
+        return back()->with('success', 'Article '.($article->status === 'published' ? 'published' : 'unpublished').'!');
+    }
+
+    public function destroyArticle($id)
+    {
+        Article::findOrFail($id)->delete();
+
+        return back()->with('success', 'Article deleted!');
+    }
+
+    private function articleData(Request $request): array
+    {
+        $data = $request->validate([
+            'title' => 'required|string|max:255',
+            'category' => 'nullable|string|max:120',
+            'excerpt' => 'nullable|string',
+            'body' => 'nullable|string',
+            'cover_image' => 'nullable|string',
+            'author' => 'nullable|string|max:120',
+            'read_time' => 'nullable|string|max:60',
+            'status' => 'nullable|in:published,draft',
+            'published_at' => 'nullable|date',
+            'meta_title' => 'nullable|string|max:255',
+            'meta_description' => 'nullable|string',
+        ]);
+
+        $data['featured'] = $request->boolean('featured');
+        $data['status'] = in_array($request->input('status'), Article::STATUSES, true) ? $request->input('status') : 'draft';
+
+        return $data;
     }
 
     public function settings()

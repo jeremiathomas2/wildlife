@@ -124,6 +124,30 @@ class SafariContent
     /** Hero slides for the home hero slider. */
     public static function hero(): array
     {
+        // Slides managed from the admin (Site Content → Hero). Falls back to the
+        // bundled defaults below whenever no managed slides exist yet.
+        $managed = self::managedHeroSlides();
+        if ($managed->isNotEmpty()) {
+            return $managed->map(function ($s) {
+                $video = trim((string) $s->video);
+                if ($video !== '' && ! preg_match('#^https?://#i', $video)) {
+                    $video = self::CLD_VIDEO.$video;
+                }
+
+                return [
+                    'img' => (string) $s->image,
+                    'srcset' => '',
+                    'video' => $video,
+                    'duration' => $s->duration,
+                    'alt' => $s->alt ?: (string) $s->title,
+                    'title' => (string) $s->title,
+                    'sub' => (string) $s->subtitle,
+                    'copy' => (string) $s->copy,
+                    'priority' => (bool) $s->priority,
+                ];
+            })->all();
+        }
+
         $slides = [
             ['video' => 'v1795780023/Tanzania_Daily_Tours_Safari_13_cvrios.mp4', 'duration' => 8000, 'alt' => 'Tanzania Daily Tours & Safari highlights', 'title' => 'Explore Tanzania With Trusted Local Experts', 'sub' => 'Trusted Local Experts . With Experiences', 'copy' => 'Plan a private safari, Kilimanjaro climb, Zanzibar holiday or tailor-made Tanzania journey with professional local guides, reliable 4x4 vehicles and personal support from first inquiry to final departure.', 'priority' => true],
             ['f' => self::F['shotF'], 'alt' => 'Lion in the Serengeti plains', 'title' => 'WITNESS<br><em>THE WILD.</em>', 'sub' => 'SERENGETI PLAINS', 'copy' => 'Come face to face with lions, elephants and the wild heart of Tanzania on guided game drives.', 'priority' => true],
@@ -149,6 +173,16 @@ class SafariContent
                 'priority' => $s['priority'],
             ];
         }, $slides);
+    }
+
+    /** Published hero slides stored by the admin, or an empty collection. */
+    private static function managedHeroSlides()
+    {
+        try {
+            return \App\Models\HeroSlide::published()->ordered()->get();
+        } catch (\Throwable $e) {
+            return collect();
+        }
     }
 
     /** Tour category keys → labels (nav + filters + finder). */

@@ -59,7 +59,7 @@
 
 <!-- PAGE HERO -->
 <section class="page-hero">
-  <div class="hero-bg" style="background-image:url('{{ $TImage }}')" role="img" aria-label="{{ $TTitle }}"></div>
+  <div class="hero-bg" style="background-image:url('{{ $TImage ?: ($contents['bg_destination']->value ?? '') }}')" role="img" aria-label="{{ $TTitle }}"></div>
   <div class="container">
     <nav class="breadcrumb" aria-label="Breadcrumb">
       <a href="{{ route('home') }}">Home</a>

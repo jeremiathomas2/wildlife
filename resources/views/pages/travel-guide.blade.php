@@ -25,15 +25,15 @@
 
 <!-- PAGE HERO -->
 <section class="page-hero">
-  <div class="hero-bg" style="background-image:url('{{ \App\Support\SafariContent::cld(\App\Support\SafariContent::F['pxStudio'], 1920) }}')" role="img" aria-label="Tanzania travel guide"></div>
+  <div class="hero-bg" style="background-image:url('{{ $contents['bg_travel_guide']->value ?? \App\Support\SafariContent::cld(\App\Support\SafariContent::F['pxStudio'], 1920) }}')" role="img" aria-label="Tanzania travel guide"></div>
   <div class="container">
     <nav class="breadcrumb" aria-label="Breadcrumb">
       <a href="{{ route('home') }}">Home</a>
       <span>/</span>
       <span>Travel Guide</span>
     </nav>
-    <h1>TRAVEL GUIDE</h1>
-    <p class="hero-copy">Everything you need to know before you travel to Tanzania — seasons, packing, costs, visas and safety, all in one place.</p>
+    <h1>{{ $contents['travel_guide_title']->value ?? 'TRAVEL GUIDE' }}</h1>
+    <p class="hero-copy">{{ $contents['travel_guide_hero_copy']->value ?? 'Everything you need to know before you travel to Tanzania — seasons, packing, costs, visas and safety, all in one place.' }}</p>
   </div>
 </section>
 
@@ -42,8 +42,8 @@
   <div class="container">
     <div class="section-head reveal">
       <div class="eyebrow">PLAN YOUR JOURNEY</div>
-      <h2 class="display-lg">TRAVEL GUIDE</h2>
-      <p>Everything you need to know before you travel to Tanzania.</p>
+      <h2 class="display-lg">{{ $contents['travel_guide_title']->value ?? 'TRAVEL GUIDE' }}</h2>
+      <p>{{ $contents['travel_guide_intro']->value ?? 'Everything you need to know before you travel to Tanzania.' }}</p>
     </div>
     <div class="guide-grid">
       <article class="guide-card reveal">

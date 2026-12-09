@@ -9,6 +9,7 @@ use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Middleware\AdminAuth;
 use App\Mail\NewMessageAlert;
+use App\Models\Article;
 use App\Models\Destination;
 use App\Models\Gallery;
 use App\Models\Message;
@@ -66,7 +67,7 @@ Route::get('/tours', function () {
         'eyebrow' => 'OUR TOURS & SAFARIS',
         'pageTitle' => 'TOURS & SAFARIS',
         'heroCopy' => 'Day trips, cultural experiences, Kilimanjaro adventures and multi-day wildlife safaris — complete, transparent itineraries for every traveller.',
-        'heroImage' => SafariContent::cld(SafariContent::F['safariSerengeti'], 1920),
+        'heroImage' => $contents['bg_tours']->value ?? SafariContent::cld(SafariContent::F['safariSerengeti'], 1920),
         'presetFilter' => null,
         'crumbLabel' => 'Tours',
         'meta_title' => 'Tours & Safaris in Tanzania - Tanzania Daily Tours & Safari',
@@ -103,7 +104,7 @@ Route::get('/safaris', function () {
         'eyebrow' => 'WILDLIFE ADVENTURES',
         'pageTitle' => 'SAFARI PACKAGES',
         'heroCopy' => 'Serengeti, Ngorongoro and Tarangire in one seamless journey — or pick a style below and we\'ll match the itinerary to you.',
-        'heroImage' => SafariContent::cld(SafariContent::F['heroSerengeti'], 1920),
+        'heroImage' => $contents['bg_safaris']->value ?? SafariContent::cld(SafariContent::F['heroSerengeti'], 1920),
         'presetFilter' => 'safari',
         'crumbLabel' => 'Safaris',
         'meta_title' => 'Safari Packages in Tanzania - Tanzania Daily Tours & Safari',
@@ -198,6 +199,29 @@ Route::get('/privacy', function () {
     return view('pages.privacy', compact('contents'));
 })->name('privacy');
 
+Route::get('/cancellation', function () {
+    $contents = SiteContent::all()->keyBy('key') ?? [];
+
+    return view('pages.cancellation', compact('contents'));
+})->name('cancellation');
+
+Route::get('/articles', function () {
+    $articles = Article::published()->ordered()->get();
+    $featured = $articles->firstWhere('featured', true) ?: $articles->first();
+    $categories = $articles->pluck('category')->filter()->unique()->values();
+    $contents = SiteContent::all()->keyBy('key') ?? [];
+
+    return view('pages.articles', compact('articles', 'featured', 'categories', 'contents'));
+})->name('articles.index');
+
+Route::get('/articles/{slug}', function ($slug) {
+    $article = Article::published()->where('slug', $slug)->firstOrFail();
+    $related = Article::published()->where('id', '!=', $article->id)->ordered()->take(3)->get();
+    $contents = SiteContent::all()->keyBy('key') ?? [];
+
+    return view('pages.article-detail', compact('article', 'related', 'contents'));
+})->name('articles.detail');
+
 Route::post('/bookings', [BookingController::class, 'store'])->name('bookings.store');
 
 // PesaPal payment routes (public)
@@ -289,6 +313,18 @@ Route::prefix('live')->name('admin.')->middleware(AdminAuth::class)->group(funct
     // Site Content
     Route::get('/content', [AdminController::class, 'content'])->name('content');
     Route::put('/content', [AdminController::class, 'contentUpdate'])->name('content.update');
+
+    // Hero slides (home carousel)
+    Route::post('/content/hero', [AdminController::class, 'storeHeroSlide'])->name('content.hero.store');
+    Route::put('/content/hero/{id}', [AdminController::class, 'updateHeroSlide'])->name('content.hero.update');
+    Route::post('/content/hero/{id}/toggle', [AdminController::class, 'toggleHeroSlide'])->name('content.hero.toggle');
+    Route::delete('/content/hero/{id}', [AdminController::class, 'destroyHeroSlide'])->name('content.hero.destroy');
+
+    // Articles / travel guides
+    Route::post('/content/articles', [AdminController::class, 'storeArticle'])->name('content.articles.store');
+    Route::put('/content/articles/{id}', [AdminController::class, 'updateArticle'])->name('content.articles.update');
+    Route::post('/content/articles/{id}/toggle', [AdminController::class, 'toggleArticle'])->name('content.articles.toggle');
+    Route::delete('/content/articles/{id}', [AdminController::class, 'destroyArticle'])->name('content.articles.destroy');
 
     // Settings
     Route::get('/settings', [AdminController::class, 'settings'])->name('settings');

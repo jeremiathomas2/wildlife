@@ -67,7 +67,7 @@
         <a href="{{ route('terms') }}">Terms</a>
         <a href="{{ route('privacy') }}">Privacy</a>
         <a href="#" data-cookie="manage">Cookies</a>
-        <a href="{{ route('terms') }}#cancellation">Cancellation</a>
+        <a href="{{ route('cancellation') }}">Cancellation</a>
       </div>
     </div>
   </div>

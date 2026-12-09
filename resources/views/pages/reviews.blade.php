@@ -41,7 +41,7 @@
 
 <!-- PAGE HERO -->
 <section class="page-hero">
-  <div class="hero-bg" style="background-image:url('https://res.cloudinary.com/aenplcpl/image/upload/f_auto,q_auto,w_1920/v1782890322/reviews-header_wnccc3.jpg')" role="img" aria-label="Traveler reviews"></div>
+  <div class="hero-bg" style="background-image:url('{{ $contents['bg_reviews']->value ?? 'https://res.cloudinary.com/aenplcpl/image/upload/f_auto,q_auto,w_1920/v1782890322/reviews-header_wnccc3.jpg' }}')" role="img" aria-label="Traveler reviews"></div>
   <div class="container">
     <nav class="breadcrumb" aria-label="Breadcrumb">
       <a href="{{ route('home') }}">Home</a>
