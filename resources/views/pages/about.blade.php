@@ -169,7 +169,7 @@
     <div class="reveal-scale" style="max-width:560px;margin:0 auto;">
       <div class="detail-card" style="text-align:center;margin-bottom:0;">
         <div style="width:150px;height:150px;border-radius:50%;overflow:hidden;margin:0 auto 22px;border:4px solid var(--secondary);">
-          <img src="https://res.cloudinary.com/aenplcpl/image/upload/f_auto,q_auto,w_400/v1783677911/ally_h4ud4z.png" alt="Petro Mihambo" style="width:100%;height:100%;object-fit:cover;" loading="lazy" />
+          <img src="https://res.cloudinary.com/aenplcpl/image/upload/f_auto,q_auto,w_400/v1796562308/_DII2201.jpg_kgvcak.jpg" alt="Petro Mihambo" style="width:100%;height:100%;object-fit:cover;" loading="lazy" />
         </div>
         <div class="eyebrow" style="justify-content:center;color:var(--secondary);">Senior Tour Guide</div>
         <h2 style="color:var(--primary);margin:12px 0 6px;">PETRO MIHAMBO</h2>

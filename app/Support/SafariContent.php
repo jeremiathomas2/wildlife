@@ -360,7 +360,8 @@ class SafariContent
                 ],
                 'highlights' => ['Great Wildebeest Migration', 'Big Five', 'endless savannah plains', 'exceptional game drives', 'luxury safari lodges'],
                 'image' => 'safariSerengeti',
-                'imageAlt' => 'Lions on the golden plains of Serengeti National Park',
+                'image_url' => 'https://res.cloudinary.com/aenplcpl/image/upload/f_auto,q_auto,w_1200/v1796942300/gnoe-kalf_kv6ebu.jpg',
+                'imageAlt' => 'Wildebeest in Serengeti National Park',
                 'slug' => 'serengeti-safari',
             ],
             [
@@ -388,6 +389,7 @@ class SafariContent
                 ],
                 'highlights' => ['Large elephant herds', 'ancient baobab trees', 'Tarangire River', 'diverse birdlife', 'seasonal wildlife concentrations'],
                 'image' => 'galleryWildlife2',
+                'image_url' => 'https://res.cloudinary.com/aenplcpl/image/upload/f_auto,q_auto,w_1200/v1792655682/9-Days-Tanzania-Safari-itineraly_a4ocyj.webp',
                 'imageAlt' => 'Elephant herd among ancient baobab trees in Tarangire National Park',
                 'slug' => null,
             ],
@@ -416,7 +418,8 @@ class SafariContent
                 ],
                 'highlights' => ['Mount Meru', 'cultural experiences', 'coffee tours', 'local markets', 'safari gateway', 'nearby national parks'],
                 'image' => 'tourArusha',
-                'imageAlt' => 'Arusha — gateway city to the northern Tanzania safari circuit',
+                'image_url' => 'https://res.cloudinary.com/aenplcpl/image/upload/f_auto,q_auto,w_1200/v1790326956/pexels-quang-nguyen-vinh-222549-5118521_zenny3.jpg',
+                'imageAlt' => 'Arusha gateway city to the northern Tanzania safari circuit',
                 'slug' => 'arusha-national-park',
             ],
             [
@@ -436,7 +439,7 @@ class SafariContent
             [
                 'title' => 'Lake Manyara National Park',
                 'eyebrow' => 'WILDLIFE & SCENIC BEAUTY',
-                'heading' => 'LAKE MANYARA – A WORLD OF NATURAL CONTRASTS',
+                'heading' => 'LAKE MANYARA – WHERE NATURE COMES ALIVE',
                 'body' => [
                     'Explore the remarkable diversity of Lake Manyara National Park, where lush groundwater forests, open grasslands, dramatic escarpments, and the shimmering waters of the alkaline lake create a spectacular natural environment.',
                     'The park is particularly famous for its tree-climbing lions, large elephant populations, colourful birdlife, and seasonal flamingo gatherings. Its varied ecosystems support an impressive range of wildlife within a relatively compact area.',
@@ -444,6 +447,7 @@ class SafariContent
                 ],
                 'highlights' => ['Tree-climbing lions', 'flamingos', 'elephants', 'Great Rift Valley escarpment', 'diverse birdlife'],
                 'image' => 'aboutHero',
+                'image_url' => 'https://res.cloudinary.com/aenplcpl/image/upload/f_auto,q_auto,w_1200/v1790019850/pexels-perventuator-8341095_rnuru8.jpg',
                 'imageAlt' => 'Lake Manyara shoreline beneath the Great Rift Valley escarpment',
                 'slug' => null,
             ],
@@ -458,6 +462,7 @@ class SafariContent
                 ],
                 'highlights' => ['Rufiji River', 'boat safaris', 'elephants', 'hippos', 'crocodiles', 'walking safaris in designated areas', 'remote wilderness'],
                 'image' => 'galleryLandscape2',
+                'image_url' => 'https://res.cloudinary.com/aenplcpl/image/upload/f_auto,q_auto,w_1200/v1790003331/download_38_d0ni4p.jpg',
                 'imageAlt' => 'Remote river and woodland wilderness of Nyerere National Park',
                 'slug' => null,
             ],

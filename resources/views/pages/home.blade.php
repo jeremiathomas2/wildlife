@@ -292,7 +292,7 @@
         @php($detailSlug = ($d['slug'] && in_array($d['slug'], $publishedSlugs, true)) ? $d['slug'] : null)
         <article class="dest-row {{ $imageLeft ? 'is-left' : 'is-right' }}">
           <div class="dest-media reveal-{{ $imageLeft ? 'left' : 'right' }}">
-            <img src="{{ \App\Support\SafariContent::cld(\App\Support\SafariContent::F[$d['image']], 1200) }}"
+            <img src="{{ $d['image_url'] ?? \App\Support\SafariContent::cld(\App\Support\SafariContent::F[$d['image']], 1200) }}"
                  alt="{{ $d['imageAlt'] }}" loading="lazy" decoding="async" width="1200" height="900" />
             <span class="dest-badge">{{ str_pad($i + 1, 2, '0', STR_PAD_LEFT) }}</span>
           </div>
