@@ -20,18 +20,25 @@
 @section('structured_data')
 @php
     $reviewAggregate = count($T['reviews'] ?? []) > 0 ? [
-        '@type' => 'aggregateRating',
+        '@type' => 'AggregateRating',
         'ratingValue' => (string) ($T['rating'] ?? '5'),
         'reviewCount' => (string) count($T['reviews'] ?? []),
     ] : null;
+    // 'Product' is required alongside 'TouristTrip': Google's Review snippet feature only accepts
+    // aggregateRating under Book, Course, Event, LocalBusiness, Movie, Product, Recipe or
+    // SoftwareApplication — a TouristTrip-only parent is reported as "Invalid object type for field <parent_node>".
     $structuredData = [
         '@context' => 'https://schema.org',
-        '@type' => 'TouristTrip',
+        '@type' => ['Product', 'TouristTrip'],
         'name' => $TTitle,
         'description' => \Illuminate\Support\Str::limit(strip_tags($T['overview'] ?? ''), 200),
         'touristType' => 'Wildlife enthusiast',
         'duration' => $T['duration'] ?? '',
         'image' => $TImage,
+        'brand' => [
+            '@type' => 'Brand',
+            'name' => 'Tanzania Daily Tours & Safari',
+        ],
         'provider' => [
             '@type' => 'TravelAgency',
             'name' => 'Tanzania Daily Tours & Safari',
